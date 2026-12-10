@@ -99,7 +99,7 @@ input,button{font:inherit}
 </div>
 <div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo" type="button">تراجع</button></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';document.head.appendChild(s)"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
@@ -114,6 +114,7 @@ function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } c
 function save() { try { localStorage.setItem(SNAP, JSON.stringify(snap)); localStorage.setItem(QUEUE, JSON.stringify(queue)); } catch (e) {} }
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(16).slice(2));
 const byCode = (c) => snap.rows.find((r) => r.code === c);
+const latin = (t) => String(t || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 
 if (/WhatsApp|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent)) $("inapp").hidden = false;
 
@@ -213,7 +214,7 @@ $("tUndo").onclick = () => {
 };
 
 /* lookup */
-function codeFrom(text) { const t = String(text || "").trim(); const m = t.match(/#([A-Za-z0-9]{6,12})$/); return (m ? m[1] : t).toUpperCase(); }
+function codeFrom(text) { const t = latin(text).trim(); const m = t.match(/#([A-Za-z0-9]{6,12})$/); return (m ? m[1] : t).toUpperCase(); }
 async function lookup(raw) {
   const code = codeFrom(raw); if (!code || sheetOpen) return;
   if (code === lastCode && Date.now() - lastAt < 3000) return;
@@ -231,7 +232,8 @@ async function startCam() {
     const cv = $("cv"), g = cv.getContext("2d", { willReadFrequently: true });
     const loop = () => {
       if (!stream) return;
-      if (!sheetOpen && v.readyState >= 2 && !$("scanTab").hidden) {
+      if (!window.jsQR) { $("camErr").textContent = "جارٍ تحميل قارئ الرموز… إذا استمرت هذه الرسالة اكتب الرمز يدوياً"; }
+      else if (!sheetOpen && v.readyState >= 2 && !$("scanTab").hidden) { $("camErr").textContent = "";
         const w = 480, h = Math.round(w * v.videoHeight / v.videoWidth) || 640;
         cv.width = w; cv.height = h; g.drawImage(v, 0, 0, w, h);
         const hit = window.jsQR && jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
@@ -260,9 +262,9 @@ $("q").addEventListener("input", search);
 
 /* lock / unlock */
 async function unlock() {
-  const p = $("pin").value.trim(); if (!p) return;
+  const p = latin($("pin").value).replace(/\s+/g, ""); if (!p) return;
   try { await milkaRpc("staff_action", { p_pin: p, p_action: "verify" }); pin = p; sessionStorage.setItem("milka-staff-pin", p); enter(); }
-  catch (e) { $("pinErr").textContent = String(e.message).includes("bad_pin") ? "رمز الطاقم غير صحيح" : "تعذّر الاتصال، تأكد من الإنترنت"; }
+  catch (e) { $("pinErr").textContent = String(e.message).includes("bad_pin") ? "رمز الطاقم غير صحيح" : "تعذّر الاتصال بالخادم (" + (e.status || e.message || "") + "). حدّث الصفحة وحاول مجدداً."; }
 }
 async function enter() {
   $("lock").hidden = true; $("app").hidden = false; counters();
