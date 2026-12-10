@@ -103,12 +103,14 @@ p{margin:0}
 .film{position:relative;height:380vh}
 .film__stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:var(--mocha) center/cover no-repeat}
 .film__stage video,.film__stage .film__poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.film__shade{position:absolute;inset:0;background:radial-gradient(ellipse 70% 45% at 50% 52%,rgba(63,49,40,.42),transparent 75%)}
-.panel{position:absolute;left:21%;right:21%;top:28%;text-align:center;opacity:0}
-.panel p{text-shadow:0 2px 14px rgba(40,28,20,.55)}
-.panel .l{font:400 clamp(15px,4.1vw,19px)/1.9 var(--fb);text-wrap:balance}
-.panel .m{font:500 clamp(16px,4.4vw,20px)/1.8 var(--fb);margin-top:14px;text-wrap:balance}
-.panel .h{font:700 clamp(30px,8.5vw,44px)/1.5 var(--fh);margin:10px 0}
+.film__shade{position:absolute;inset:0;background:radial-gradient(ellipse 62% 30% at 50% 34%,rgba(55,42,33,.55),transparent 80%)}
+.panel .l.gold,.panel .m.gold,.panel .h.gold{background-image:linear-gradient(180deg,#fff7e2 0%,#f0d7a2 50%,#d9b479 100%)}
+.panel{position:absolute;left:20%;right:20%;top:24%;text-align:center;opacity:0}
+.panel{filter:drop-shadow(0 2px 8px rgba(40,28,20,.55))}
+.panel .l{font:400 clamp(24px,6.6vw,32px)/1.75 var(--fh);text-wrap:balance}
+.panel .l+.l{margin-top:6px}
+.panel .m{font:400 clamp(24px,6.6vw,32px)/1.75 var(--fh);margin-top:10px;text-wrap:balance}
+.panel .h{font:700 clamp(36px,10vw,52px)/1.4 var(--fh);margin:0 0 6px}
 .panel .big{font:700 clamp(64px,18vw,104px)/1.05 var(--fh)}
 .panel--3{top:auto;bottom:calc(100lvh - 100dvh + 13%)}
 .panel--3::before{content:"";position:absolute;inset:-30% -20%;z-index:-1;background:radial-gradient(closest-side,rgba(55,42,33,.55),transparent)}
@@ -126,12 +128,12 @@ p{margin:0}
     <video id="video" muted playsinline preload="auto" disablepictureinpicture></video>
     <div class="film__shade"></div>
     <div class="panel panel--1">
-      <p class="l">عندما تزداد ليالينا بالأفراح يحلو المقام</p>
-      <p class="l">بوجودكم معنا وتشريفكم لنا</p>
+      <p class="l gold">عندما تزداد ليالينا بالأفراح يحلو المقام</p>
+      <p class="l gold">بوجودكم معنا وتشريفكم لنا</p>
     </div>
     <div class="panel panel--2">
       <p class="h gold">بكل ود وحب</p>
-      <p class="m">نتشرّف بدعوتكم لحضور ملكة</p>
+      <p class="m gold">نتشرّف بدعوتكم لحضور ملكة</p>
     </div>
     <div class="panel panel--3">
       <p class="big gold">باسل</p>
