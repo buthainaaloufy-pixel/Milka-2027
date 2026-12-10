@@ -22,8 +22,9 @@
   --fh:"Aref Ruqaa",serif;--fb:"Tajawal",system-ui,sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;overflow-x:clip;background:var(--mocha-dd)}
+html,body{margin:0;overflow-x:clip;background:var(--mocha-d)}
 body{font:400 17px/1.75 var(--fb);color:var(--cream);-webkit-font-smoothing:antialiased}
+@media(max-width:520px){body::before{display:none}}
 body::before{content:"";position:fixed;inset:-20px;z-index:-1;background:var(--mocha) center/cover no-repeat;background-image:var(--bd);filter:blur(14px) brightness(.55)}
 .app{position:relative;max-width:480px;margin:0 auto;background:var(--mocha);box-shadow:0 0 80px rgba(0,0,0,.45)}
 p{margin:0}
@@ -104,7 +105,7 @@ p{margin:0}
 .film__stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:var(--mocha) center/cover no-repeat}
 .film__stage video,.film__stage .film__poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .film__shade{position:absolute;inset:0;background:radial-gradient(ellipse 62% 30% at 50% 34%,rgba(55,42,33,.55),transparent 80%)}
-.panel .l.gold,.panel .m.gold,.panel .h.gold{background-image:linear-gradient(180deg,#fff7e2 0%,#f0d7a2 50%,#d9b479 100%)}
+.panel .l,.panel .m,.panel .h{color:#fffaf2}
 .panel{position:absolute;left:20%;right:20%;top:24%;text-align:center;opacity:0}
 .panel{filter:drop-shadow(0 2px 8px rgba(40,28,20,.55))}
 .panel .l{font:400 clamp(24px,6.6vw,32px)/1.75 var(--fh);text-wrap:balance}
@@ -128,17 +129,17 @@ p{margin:0}
     <video id="video" muted playsinline preload="auto" disablepictureinpicture></video>
     <div class="film__shade"></div>
     <div class="panel panel--1">
-      <p class="l gold">عندما تزداد ليالينا بالأفراح يحلو المقام</p>
-      <p class="l gold">بوجودكم معنا وتشريفكم لنا</p>
+      <p class="l">عندما تزداد ليالينا بالأفراح يحلو المقام</p>
+      <p class="l">بوجودكم معنا وتشريفكم لنا</p>
     </div>
     <div class="panel panel--2">
-      <p class="h gold">بكل ود وحب</p>
-      <p class="m gold">نتشرّف بدعوتكم لحضور ملكة</p>
+      <p class="h">بكل ود وحب</p>
+      <p class="m">نتشرّف بدعوتكم لحضور ملكة</p>
     </div>
     <div class="panel panel--3">
       <p class="big gold">باسل</p>
       <p class="big gold">ريم</p>
-      <p class="lat">BASIL | REEM</p>
+      <p class="lat">BASEL | REEM</p>
     </div>
     <p class="cue" id="cue">مرّر للأسفل</p>
   </div>
@@ -152,7 +153,7 @@ p{margin:0}
 .fact svg{width:30px;height:30px;color:var(--gold-l)}
 .fact .t{font-size:19px;font-weight:500}
 .fact .s{font-size:16px;opacity:.85}
-.maplink{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;padding:0 18px;border-radius:999px;border:1px solid rgba(236,216,170,.6);color:var(--gold-l);text-decoration:none;font-size:15px}
+.maplink{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;padding:0 18px;border-radius:999px;border:1px solid rgba(236,216,170,.6);color:#fffaf2;text-decoration:none;font-size:15px}
 .count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 6px}
 .count div{border:1px solid rgba(236,216,170,.45);border-radius:14px;padding:12px 2px;background:rgba(63,49,40,.25)}
 .count b{display:block;font:700 30px/1.1 var(--fb);font-variant-numeric:tabular-nums}
@@ -161,7 +162,7 @@ p{margin:0}
 .rule{width:120px;height:14px;margin:34px auto;color:var(--gold-l)}
 .badges{display:grid;gap:10px}
 .badges p{font-size:17px}
-.badges .personal{font:700 26px/1.4 var(--fh);color:var(--gold-l)}
+.badges .personal{font:700 26px/1.4 var(--fh);color:#fffaf2}
 </style>
 <section class="sec" id="details" aria-labelledby="dt">
   <img class="chand" data-src="chandelier" alt="" aria-hidden="true">
@@ -192,7 +193,7 @@ p{margin:0}
 
 <style>
 .rsvp{background:linear-gradient(180deg,rgba(95,75,60,.92),rgba(95,75,60,.97)),var(--bd) center/cover}
-.rsvp h2{font:italic 600 64px/1 "Cormorant Garamond",serif;letter-spacing:.08em;margin:0}
+.rsvp h2{font:italic 600 64px/1 "Cormorant Garamond",serif;letter-spacing:.08em;margin:0;color:#fffaf2}
 .rsvp .sub{margin:8px 0 26px;opacity:.85}
 .form{display:grid;gap:15px;text-align:right}
 .field{display:grid;gap:6px;font-size:15px;color:var(--sand)}
@@ -217,7 +218,7 @@ p{margin:0}
 .declined .h{font:700 32px/1.4 var(--fh)}
 </style>
 <section class="sec rsvp" id="rsvp" aria-labelledby="rt">
-  <h2 id="rt" class="gold" lang="en" dir="ltr">RSVP</h2>
+  <h2 id="rt" lang="en" dir="ltr">RSVP</h2>
   <p class="sub">نرجو تأكيد الحضور قبل ٣٠ ديسمبر ٢٠٢٦، وستصلك بطاقة دخول شخصية برمز QR تُبرز عند الوصول</p>
   <form class="form" id="form" novalidate>
     <label class="field"><span>الاسم الكريم</span><input id="fName" maxlength="60" autocomplete="name" required></label>
@@ -238,14 +239,14 @@ p{margin:0}
     <div class="row"><a class="save" id="saveBtn" download="بطاقة-دخول-ملكة-باسل-وريم.png">حفظ البطاقة</a><button class="edit" id="editBtn" type="button">تعديل الرد</button></div>
   </div>
   <div class="declined" id="declined" hidden>
-    <p class="h gold">نقدّر اعتذاركم</p>
+    <p class="h">نقدّر اعتذاركم</p>
     <p id="declinedTxt"></p>
     <div class="row" style="margin-top:14px"><button class="edit" id="editBtn2" type="button">تعديل الرد</button></div>
   </div>
 </section>
 
 <style>
-.closing{position:relative;padding:64px 20px 0;text-align:center;background:var(--mocha-d)}
+.closing{position:relative;padding:64px 20px calc(100lvh - 100dvh);text-align:center;background:var(--mocha-d)}
 .closing .l{font-size:19px;opacity:.9}
 .closing .n{font:700 clamp(48px,13vw,64px)/1.4 var(--fh)}
 .garland{display:block;width:118%;margin:10px -9% 0;max-width:none}
@@ -397,7 +398,7 @@ async function drawCard(p) {
   g.fillStyle = "#fff8ee"; g.font = "700 64px Tajawal";
   let name = p.name; while (g.measureText(name).width > W - 200 && name.length > 4) name = name.slice(0, -2);
   g.fillText(name === p.name ? name : name + "…", W / 2, 540);
-  g.font = "400 42px Tajawal"; g.fillStyle = "#ecd8aa";
+  g.font = "400 42px Tajawal"; g.fillStyle = "#fff8ee";
   g.fillText("عدد الحضور: " + AR.format(p.guests) + (p.guests > 1 ? " أشخاص" : " شخص"), W / 2, 610);
   const qr = qrcode(0, "M");
   qr.addData(new URL("scan.html#" + p.code, location.href).href); qr.make();
@@ -408,7 +409,7 @@ async function drawCard(p) {
   g.fillStyle = "#fff8ee"; g.font = "500 38px Tajawal";
   g.fillText("الجمعة ٨ يناير ٢٠٢٧ · الساعة الثامنة مساءً", W / 2, qy + qs + 120);
   g.fillText("قاعة أجوان للمناسبات والمؤتمرات", W / 2, qy + qs + 175);
-  g.font = "500 30px Tajawal"; g.fillStyle = "#ecd8aa"; g.direction = "ltr";
+  g.font = "500 30px Tajawal"; g.fillStyle = "#fff8ee"; g.direction = "ltr";
   g.fillText("CODE " + p.code, W / 2, qy + qs + 240);
   return cv.toDataURL("image/png");
 }
