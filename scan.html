@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>مسح بطاقات الدخول</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--mocha:#8f7560;--dd:#3f3128;--cream:#f7efe4;--gold:#ecd8aa;--ok:#2f7d4f;--warn:#b7791f;--bad:#a83a32}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--dd);color:var(--cream);font:400 17px/1.6 Tajawal,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{opacity:.75;font-size:14px;margin:0 0 16px}
+input,button{font:inherit}
+.pin{display:grid;gap:10px;margin-top:30px}
+.pin input{padding:12px 14px;border-radius:12px;border:1px solid var(--gold);background:#fbf6ee;color:var(--dd);font-size:20px;text-align:center;letter-spacing:.2em;min-height:52px}
+.btn{min-height:50px;border:0;border-radius:12px;background:var(--gold);color:var(--dd);font-weight:700;cursor:pointer;padding:0 18px}
+.ghost{background:none;border:1px solid rgba(236,216,170,.5);color:var(--cream)}
+.cam{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#000}
+.cam video{width:100%;height:100%;object-fit:cover}
+.cam::after{content:"";position:absolute;inset:18%;border:3px solid rgba(236,216,170,.85);border-radius:16px}
+.result{margin-top:14px;padding:20px;border-radius:18px;text-align:center;display:none}
+.result.show{display:block}
+.result .st{font-size:15px;font-weight:700}
+.result .nm{font-size:30px;font-weight:700;margin:4px 0}
+.result .gs{font-size:20px}
+.ok{background:var(--ok)}.warn{background:var(--warn)}.bad{background:var(--bad)}
+.manual{display:flex;gap:8px;margin-top:14px}
+.manual input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(236,216,170,.5);background:transparent;color:var(--cream);text-transform:uppercase;letter-spacing:.1em;direction:ltr}
+.stats{display:flex;justify-content:space-between;margin-top:16px;font-size:14px;opacity:.85}
+.err{color:#ffc9b8;min-height:1.2em}
+</style>
+</head>
+<body>
+<main>
+  <h1>مسح بطاقات الدخول · ملكة باسل وريم</h1>
+  <p class="sub">للمسؤولين عن الاستقبال فقط</p>
+
+  <section id="lock">
+    <div class="pin">
+      <label for="pin">أدخل رمز الطاقم</label>
+      <input id="pin" inputmode="numeric" autocomplete="off" maxlength="12">
+      <button class="btn" id="unlock">دخول</button>
+      <p class="err" id="pinErr"></p>
+    </div>
+  </section>
+
+  <section id="scanner" hidden>
+    <div class="cam"><video id="cam" playsinline muted></video></div>
+    <canvas id="cv" hidden></canvas>
+    <div class="result" id="result" role="status"><p class="st" id="st"></p><p class="nm" id="nm"></p><p class="gs" id="gs"></p></div>
+    <div class="manual"><input id="code" placeholder="أو اكتب الرمز" maxlength="12"><button class="btn" id="go">تحقق</button></div>
+    <div class="stats"><span id="arrived"></span><button class="btn ghost" id="lockBtn" type="button">خروج</button></div>
+    <p class="err" id="camErr"></p>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const AR = new Intl.NumberFormat("ar-EG");
+let pin = sessionStorage.getItem("milka-staff-pin") || "";
+let stream = null, busy = false, last = "", lastAt = 0;
+
+function codeFrom(text) {
+  const t = String(text || "").trim();
+  const m = t.match(/#([A-Za-z0-9]{6,12})$/);
+  return (m ? m[1] : t).toUpperCase();
+}
+function show(kind, st, nm, gs) {
+  const r = $("result"); r.className = "result show " + kind;
+  $("st").textContent = st; $("nm").textContent = nm || ""; $("gs").textContent = gs || "";
+  if (navigator.vibrate) navigator.vibrate(kind === "ok" ? 80 : [60, 60, 60]);
+}
+async function counts() {
+  try { const c = await milkaRpc("public_counts"); $("arrived").textContent = "وصل " + AR.format(c.arrived) + " من " + AR.format(c.people); } catch (e) {}
+}
+async function check(raw) {
+  const code = codeFrom(raw);
+  if (!code || busy) return;
+  if (code === last && Date.now() - lastAt < 4000) return;
+  busy = true; last = code; lastAt = Date.now();
+  try {
+    const r = await milkaRpc("staff_checkin", { p_pin: pin, p_code: code, p_confirm: true });
+    const people = r.guests ? AR.format(r.guests) + (r.guests > 1 ? " أشخاص" : " شخص") : "";
+    if (r.status === "checked_in") show("ok", "أهلاً وسهلاً · تم تسجيل الدخول", r.name, people);
+    else if (r.status === "already") show("warn", "تنبيه: هذه البطاقة استُخدمت الساعة " + new Date(r.checked_in_at).toLocaleTimeString("ar-OM", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Muscat" }), r.name, people);
+    else if (r.status === "declined") show("bad", "هذا الضيف اعتذر عن الحضور", r.name, "");
+    else show("bad", "رمز غير معروف", code, "");
+    counts();
+  } catch (e) {
+    if (String(e.message).includes("bad_pin")) { lock(); $("pinErr").textContent = "رمز الطاقم غير صحيح"; }
+    else show("bad", "تعذّر التحقق، تأكد من الاتصال", code, "");
+  } finally { busy = false; }
+}
+async function startCam() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    const v = $("cam"); v.srcObject = stream; await v.play();
+    const cv = $("cv"), g = cv.getContext("2d", { willReadFrequently: true });
+    const loop = () => {
+      if (!stream) return;
+      if (v.readyState >= 2) {
+        const w = 480, h = Math.round(w * v.videoHeight / v.videoWidth) || 640;
+        cv.width = w; cv.height = h; g.drawImage(v, 0, 0, w, h);
+        const hit = window.jsQR && jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
+        if (hit && hit.data) check(hit.data);
+      }
+      requestAnimationFrame(loop);
+    };
+    loop();
+  } catch (e) { $("camErr").textContent = "لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات المتصفح أو اكتب الرمز يدوياً."; }
+}
+function stopCam() { if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; }
+async function unlock() {
+  const p = $("pin").value.trim(); if (!p) return;
+  try {
+    await milkaRpc("staff_checkin", { p_pin: p, p_code: "------", p_confirm: false });
+    pin = p; sessionStorage.setItem("milka-staff-pin", p); enter();
+  } catch (e) { $("pinErr").textContent = String(e.message).includes("bad_pin") ? "رمز الطاقم غير صحيح" : "تعذّر الاتصال"; }
+}
+function enter() {
+  $("lock").hidden = true; $("scanner").hidden = false; startCam(); counts();
+  const h = location.hash.slice(1); if (h) { check(h); history.replaceState(null, "", location.pathname); }
+}
+function lock() { stopCam(); pin = ""; sessionStorage.removeItem("milka-staff-pin"); $("scanner").hidden = true; $("lock").hidden = false; }
+$("unlock").addEventListener("click", unlock);
+$("pin").addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
+$("go").addEventListener("click", () => { last = ""; check($("code").value); });
+$("lockBtn").addEventListener("click", lock);
+if (pin) enter();
+}
+</script>
+</body>
+</html>
