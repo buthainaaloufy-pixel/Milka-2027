@@ -1,40 +1,46 @@
-# ملكة باسل وريم: e-invite with RSVP and QR entry cards
+# ملكة باسل وريم: e-invite, RSVP, QR entry, guest list
 
-Static site (no build step). Four files: `index.html` (the invite), `scan.html`
-(staff door scanner), `guests.html` (family guest list), `config.js` (settings).
-Artwork and the film are hosted on Higgsfield's CDN; RSVPs and check-ins are
-stored in Supabase (project `reem-basel-milka`).
+Static site, no build step: `index.html` (invite), `scan.html` (door scanner),
+`guests.html` (family guest list), `config.js` (settings). Artwork and film are
+on Higgsfield's CDN; replies and check-ins are in Supabase.
 
-## Put it online with GitHub Pages
+## Updating GitHub
+Upload all four HTML/JS files to your repository (Add file → Upload files →
+Commit). Pages updates in 1 to 2 minutes.
 
-1. On github.com (your personal account) click **New repository**. Give it a
-   neutral name, set it to **Public**, and create it.
-2. In the new repository click **Add file → Upload files**, drag in the four
-   files (`index.html`, `scan.html`, `guests.html`, `config.js`) and click
-   **Commit changes**.
-3. Go to **Settings → Pages**. Under "Build and deployment" choose
-   **Deploy from a branch**, branch **main**, folder **/ (root)**, then **Save**.
-4. After 1 to 2 minutes the invite is live at
-   `https://YOUR-USERNAME.github.io/REPO-NAME/`
+## Family page: guests.html (family code)
+1. **إضافة مدعوين**: add families one by one, or paste a whole list, one family
+   per line: `الاسم، الهاتف، عدد المقاعد` (you can paste straight from Excel).
+2. **القائمة**: each family has a **واتساب** button that opens WhatsApp with a
+   ready message and their personal link (`index.html?i=...`). Their link shows
+   «دعوة خاصة بـ ...», fills in the name, and limits the number of guests to
+   their seats. Opening the same link on any phone shows their entry card again,
+   so a lost card is fixed by resending the link.
+3. Per family: **البطاقة** (QR), **تسجيل دخول** (manual check-in for someone
+   whose phone died), **تعديل** (seats, reply, guest count), **حذف**.
+4. Filters: لم يرد / مؤكد / وصل / اعتذر / رد بدون دعوة. Replies through the
+   general link (no personal link) appear as «رد بدون دعوة».
+5. **تحديث تلقائي** refreshes every 15 seconds on the night. **تحميل Excel**
+   exports everything including each family's personal link.
 
-Send guests that link. Staff open `.../scan.html` on the night, and the
-family opens `.../guests.html`.
+## Door scanner: scan.html (staff code)
+- Open in Safari or Chrome, not inside WhatsApp (the camera may be blocked
+  there; the page warns about this).
+- Scan a card → full-screen colour + sound:
+  green = welcome, choose how many are entering now (default: everyone left on
+  the card), tap «دخول»; amber = everyone on this card has already entered;
+  red = unknown code or declined.
+- Families can arrive in parts: 2 of 3 now, the last 1 later.
+- «تراجع» undoes the last entry for 12 seconds.
+- «بحث بالاسم» finds a guest without a card.
+- No internet? It keeps working from the list it downloaded at login, shows
+  «غير متصل · N بانتظار المزامنة», and syncs automatically when the signal
+  returns. Several phones can scan at once.
 
-## How it works
+## Before the night (rehearsal)
+Two phones: RSVP on one, scan it on the other; try partial entry, undo, and
+scanning with mobile data off then on. Change the staff code the day before.
 
-- Guest opens the invite → taps the seal → scrolls the film → fills the RSVP.
-- Accepting creates a personal entry card (name, party size, QR). The guest
-  saves it to their photos. The same phone shows the card again on return.
-- At the door, staff open `scan.html`, enter the staff code once, and point the
-  phone camera at the QR. Green = welcome (checked in now), amber = this card
-  was already used (shows the time), red = unknown code or declined. If the
-  camera fails, staff can type the code printed under the QR.
-- `guests.html` with the family code shows everyone: confirmed, declined,
-  arrived (with time), phone, message, plus an Excel (CSV) download.
-
-## Changing things
-
-- Text, date, hall: edit `index.html` (and the card text in `drawCard`).
-- Event time for the countdown, map link, image/film URLs: `config.js`.
-- Staff code / family code: change the `settings` table in Supabase
-  (keys `staff_pin` and `family_key`).
+## Settings
+Countdown time, map link, image/film URLs: `config.js`. Staff and family codes:
+Supabase table `settings` (`staff_pin`, `family_key`).

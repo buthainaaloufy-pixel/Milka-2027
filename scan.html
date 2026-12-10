@@ -4,40 +4,61 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#3f3128">
 <title>مسح بطاقات الدخول</title>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <style>
-:root{--mocha:#8f7560;--dd:#3f3128;--cream:#f7efe4;--gold:#ecd8aa;--ok:#2f7d4f;--warn:#b7791f;--bad:#a83a32}
-*{box-sizing:border-box}
+:root{--dd:#3f3128;--md:#5f4b3c;--cream:#f7efe4;--gold:#ecd8aa;--line:rgba(236,216,170,.3);--ok:#24734a;--warn:#b7791f;--bad:#a3342d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;min-height:100dvh;background:var(--dd);color:var(--cream);font:400 17px/1.6 Tajawal,system-ui,sans-serif}
-main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:22px;margin:0 0 4px}
-.sub{opacity:.75;font-size:14px;margin:0 0 16px}
+main{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:20px;margin:0}
+.sub{opacity:.75;font-size:14px;margin:0 0 12px}
 input,button{font:inherit}
-.pin{display:grid;gap:10px;margin-top:30px}
-.pin input{padding:12px 14px;border-radius:12px;border:1px solid var(--gold);background:#fbf6ee;color:var(--dd);font-size:20px;text-align:center;letter-spacing:.2em;min-height:52px}
-.btn{min-height:50px;border:0;border-radius:12px;background:var(--gold);color:var(--dd);font-weight:700;cursor:pointer;padding:0 18px}
-.ghost{background:none;border:1px solid rgba(236,216,170,.5);color:var(--cream)}
+.btn{min-height:50px;border:0;border-radius:14px;background:var(--gold);color:var(--dd);font-weight:700;padding:0 18px;cursor:pointer}
+.ghost{background:none;border:1px solid var(--line);color:var(--cream)}
+.warnbar{background:#8a2f22;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.pin{display:grid;gap:10px;margin-top:24px}
+.pin input{padding:12px 14px;border-radius:12px;border:1px solid var(--gold);background:#fbf6ee;color:var(--dd);font-size:22px;text-align:center;letter-spacing:.2em;min-height:56px}
+.err{color:#ffc9b8;min-height:1.2em;margin:0}
+.status{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:14px}
+.net{padding:3px 10px;border-radius:999px;background:#2f5f43}
+.net.off{background:#8a2f22}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--cream);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--gold);color:var(--dd);font-weight:700}
 .cam{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#000}
 .cam video{width:100%;height:100%;object-fit:cover}
-.cam::after{content:"";position:absolute;inset:18%;border:3px solid rgba(236,216,170,.85);border-radius:16px}
-.result{margin-top:14px;padding:20px;border-radius:18px;text-align:center;display:none}
-.result.show{display:block}
-.result .st{font-size:15px;font-weight:700}
-.result .nm{font-size:30px;font-weight:700;margin:4px 0}
-.result .gs{font-size:20px}
-.ok{background:var(--ok)}.warn{background:var(--warn)}.bad{background:var(--bad)}
-.manual{display:flex;gap:8px;margin-top:14px}
-.manual input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(236,216,170,.5);background:transparent;color:var(--cream);text-transform:uppercase;letter-spacing:.1em;direction:ltr}
-.stats{display:flex;justify-content:space-between;margin-top:16px;font-size:14px;opacity:.85}
-.err{color:#ffc9b8;min-height:1.2em}
+.cam::after{content:"";position:absolute;inset:16%;border:3px solid rgba(236,216,170,.85);border-radius:18px}
+.manual{display:flex;gap:8px;margin-top:10px}
+.manual input,.search input{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--cream);min-height:50px}
+.manual input{direction:ltr;text-transform:uppercase;letter-spacing:.1em}
+.results{display:grid;gap:8px;margin-top:10px}
+.res{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:right;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--cream);cursor:pointer;min-height:56px}
+.res small{opacity:.75}
+.sheet{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;text-align:center}
+.sheet.show{display:flex}
+.sheet.ok{background:var(--ok)}.sheet.warn{background:var(--warn)}.sheet.bad{background:var(--bad)}.sheet.done{background:#1c5c39}
+.sheet .st{font-size:20px;font-weight:700}
+.sheet .nm{font-size:clamp(34px,10vw,52px);font-weight:800;line-height:1.2}
+.sheet .info{font-size:20px}
+.step{display:flex;align-items:center;gap:18px}
+.step button{width:64px;height:64px;border-radius:18px;border:2px solid rgba(255,255,255,.6);background:rgba(0,0,0,.12);color:#fff;font-size:34px;cursor:pointer}
+.step b{font-size:48px;min-width:60px}
+.big{min-height:68px;min-width:240px;border-radius:18px;border:0;background:#fff;color:#1d1d1d;font-size:22px;font-weight:800;cursor:pointer}
+.link{background:none;border:0;color:#fff;text-decoration:underline;font-size:17px;min-height:44px;cursor:pointer}
+.toast{position:fixed;z-index:30;left:50%;bottom:20px;transform:translateX(-50%);background:#1f1712;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:none;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:calc(100% - 24px)}
+.toast.show{display:flex}
+.toast button{min-height:40px;border-radius:10px;border:1px solid var(--gold);background:none;color:var(--gold);padding:0 12px;cursor:pointer}
 </style>
 </head>
 <body>
 <main>
   <h1>مسح بطاقات الدخول · ملكة باسل وريم</h1>
   <p class="sub">للمسؤولين عن الاستقبال فقط</p>
+  <div class="warnbar" id="inapp" hidden>أنت تفتح الصفحة داخل واتساب، وقد لا تعمل الكاميرا. اضغط ⋯ ثم «فتح في Safari» أو «فتح في Chrome».</div>
 
   <section id="lock">
     <div class="pin">
@@ -48,54 +69,161 @@ input,button{font:inherit}
     </div>
   </section>
 
-  <section id="scanner" hidden>
-    <div class="cam"><video id="cam" playsinline muted></video></div>
-    <canvas id="cv" hidden></canvas>
-    <div class="result" id="result" role="status"><p class="st" id="st"></p><p class="nm" id="nm"></p><p class="gs" id="gs"></p></div>
-    <div class="manual"><input id="code" placeholder="أو اكتب الرمز" maxlength="12"><button class="btn" id="go">تحقق</button></div>
-    <div class="stats"><span id="arrived"></span><button class="btn ghost" id="lockBtn" type="button">خروج</button></div>
-    <p class="err" id="camErr"></p>
+  <section id="app" hidden>
+    <div class="status"><span id="counter"></span><span class="net" id="net">متصل</span></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="scanTab">مسح</button>
+      <button role="tab" aria-selected="false" data-tab="searchTab">بحث بالاسم</button>
+    </div>
+    <div id="scanTab">
+      <div class="cam"><video id="cam" playsinline muted></video></div>
+      <canvas id="cv" hidden></canvas>
+      <div class="manual"><input id="code" placeholder="أو اكتب الرمز" maxlength="12"><button class="btn" id="go">تحقق</button></div>
+      <p class="err" id="camErr"></p>
+    </div>
+    <div id="searchTab" hidden>
+      <div class="search"><input id="q" placeholder="اكتب اسم الضيف"></div>
+      <div class="results" id="results"></div>
+    </div>
+    <p style="margin-top:18px"><button class="btn ghost" id="lockBtn" type="button">خروج</button></p>
   </section>
 </main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-live="assertive">
+  <p class="st" id="sSt"></p>
+  <p class="nm" id="sNm"></p>
+  <p class="info" id="sInfo"></p>
+  <div class="step" id="sStep"><button type="button" id="sMinus" aria-label="أقل">−</button><b id="sN">١</b><button type="button" id="sPlus" aria-label="أكثر">+</button></div>
+  <button class="big" id="sGo" type="button">دخول</button>
+  <button class="link" id="sClose" type="button">إغلاق</button>
+</div>
+<div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo" type="button">تراجع</button></div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
 const AR = new Intl.NumberFormat("ar-EG");
+const SNAP = "milka-staff-snap", QUEUE = "milka-staff-queue";
 let pin = sessionStorage.getItem("milka-staff-pin") || "";
-let stream = null, busy = false, last = "", lastAt = 0;
+let snap = load(SNAP, { at: null, rows: [] });
+let queue = load(QUEUE, []);
+let stream = null, current = null, count = 1, sheetOpen = false, lastCode = "", lastAt = 0, undoOp = null, undoTimer = null;
 
-function codeFrom(text) {
-  const t = String(text || "").trim();
-  const m = t.match(/#([A-Za-z0-9]{6,12})$/);
-  return (m ? m[1] : t).toUpperCase();
-}
-function show(kind, st, nm, gs) {
-  const r = $("result"); r.className = "result show " + kind;
-  $("st").textContent = st; $("nm").textContent = nm || ""; $("gs").textContent = gs || "";
-  if (navigator.vibrate) navigator.vibrate(kind === "ok" ? 80 : [60, 60, 60]);
-}
-async function counts() {
-  try { const c = await milkaRpc("public_counts"); $("arrived").textContent = "وصل " + AR.format(c.arrived) + " من " + AR.format(c.people); } catch (e) {}
-}
-async function check(raw) {
-  const code = codeFrom(raw);
-  if (!code || busy) return;
-  if (code === last && Date.now() - lastAt < 4000) return;
-  busy = true; last = code; lastAt = Date.now();
+function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+function save() { try { localStorage.setItem(SNAP, JSON.stringify(snap)); localStorage.setItem(QUEUE, JSON.stringify(queue)); } catch (e) {} }
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(16).slice(2));
+const byCode = (c) => snap.rows.find((r) => r.code === c);
+
+if (/WhatsApp|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent)) $("inapp").hidden = false;
+
+/* sound */
+let actx = null;
+function beep(kind) {
   try {
-    const r = await milkaRpc("staff_checkin", { p_pin: pin, p_code: code, p_confirm: true });
-    const people = r.guests ? AR.format(r.guests) + (r.guests > 1 ? " أشخاص" : " شخص") : "";
-    if (r.status === "checked_in") show("ok", "أهلاً وسهلاً · تم تسجيل الدخول", r.name, people);
-    else if (r.status === "already") show("warn", "تنبيه: هذه البطاقة استُخدمت الساعة " + new Date(r.checked_in_at).toLocaleTimeString("ar-OM", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Muscat" }), r.name, people);
-    else if (r.status === "declined") show("bad", "هذا الضيف اعتذر عن الحضور", r.name, "");
-    else show("bad", "رمز غير معروف", code, "");
-    counts();
-  } catch (e) {
-    if (String(e.message).includes("bad_pin")) { lock(); $("pinErr").textContent = "رمز الطاقم غير صحيح"; }
-    else show("bad", "تعذّر التحقق، تأكد من الاتصال", code, "");
-  } finally { busy = false; }
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const seq = kind === "ok" ? [[880, 0, .12], [1320, .13, .18]] : kind === "warn" ? [[520, 0, .18], [520, .25, .18]] : [[220, 0, .35]];
+    for (const [f, t, d] of seq) {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = f; o.type = "sine"; g.gain.value = .25;
+      o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + t); o.stop(actx.currentTime + t + d);
+    }
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate(kind === "ok" ? 90 : [80, 60, 80]);
 }
+
+/* counters + network */
+function counters() {
+  const yes = snap.rows.filter((r) => r.attending);
+  $("counter").textContent = "وصل " + AR.format(yes.reduce((s, r) => s + r.arrived, 0)) + " من " + AR.format(yes.reduce((s, r) => s + r.guests, 0));
+  const off = !navigator.onLine || queue.length > 0;
+  $("net").className = "net" + (off ? " off" : "");
+  $("net").textContent = queue.length ? "غير متصل · " + AR.format(queue.length) + " بانتظار المزامنة" : navigator.onLine ? "متصل" : "غير متصل";
+}
+async function refresh() {
+  if (queue.length) return;
+  try { const s = await milkaRpc("staff_action", { p_pin: pin, p_action: "snapshot" }); snap = s; save(); counters(); } catch (e) {
+    if (String(e.message).includes("bad_pin")) lock();
+  }
+}
+let flushing = false;
+async function flush() {
+  if (flushing || !queue.length) { counters(); return; }
+  flushing = true;
+  try {
+    while (queue.length) {
+      const op = queue[0];
+      const r = await milkaRpc("staff_action", { p_pin: pin, p_action: "arrive", p_args: op });
+      if (r && r.status === "ok") { const row = byCode(r.code); if (row) { row.arrived = r.arrived; row.checked_in_at = r.checked_in_at; } }
+      queue.shift(); save();
+    }
+  } catch (e) { if (String(e.message).includes("bad_pin")) lock(); }
+  flushing = false; counters();
+}
+setInterval(() => { flush().then(refresh); }, 20000);
+addEventListener("online", () => flush());
+addEventListener("offline", counters);
+
+/* the result sheet */
+function showSheet(row, raw) {
+  sheetOpen = true; current = row;
+  const s = $("sheet");
+  $("sStep").hidden = $("sGo").hidden = true;
+  if (!row) {
+    s.className = "sheet show bad"; $("sSt").textContent = "رمز غير معروف"; $("sNm").textContent = raw || ""; $("sInfo").textContent = "ليست ضمن قائمة المؤكدين"; beep("bad"); return;
+  }
+  $("sNm").textContent = row.name;
+  if (!row.attending) { s.className = "sheet show bad"; $("sSt").textContent = "هذا الضيف اعتذر عن الحضور"; $("sInfo").textContent = ""; beep("bad"); return; }
+  const left = row.guests - row.arrived;
+  if (left <= 0) {
+    s.className = "sheet show warn"; $("sSt").textContent = "تنبيه: دخل جميع أفراد هذه البطاقة";
+    $("sInfo").textContent = AR.format(row.arrived) + " من " + AR.format(row.guests) + (row.checked_in_at ? " · أول دخول " + new Date(row.checked_in_at).toLocaleTimeString("ar-OM", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Muscat" }) : "");
+    beep("warn"); return;
+  }
+  s.className = "sheet show ok"; $("sSt").textContent = row.arrived ? "دخل " + AR.format(row.arrived) + " من " + AR.format(row.guests) + " سابقاً" : "أهلاً وسهلاً";
+  $("sInfo").textContent = "البطاقة لـ " + AR.format(row.guests) + (row.guests > 1 ? " أشخاص" : " شخص");
+  count = left; $("sN").textContent = AR.format(count); $("sStep").hidden = row.guests - row.arrived <= 1; $("sGo").hidden = false;
+  $("sGo").textContent = "دخول " + AR.format(count); beep("ok");
+}
+function closeSheet() { $("sheet").className = "sheet"; sheetOpen = false; current = null; }
+$("sMinus").onclick = () => { if (!current) return; count = Math.max(1, count - 1); $("sN").textContent = AR.format(count); $("sGo").textContent = "دخول " + AR.format(count); };
+$("sPlus").onclick = () => { if (!current) return; count = Math.min(current.guests - current.arrived, count + 1); $("sN").textContent = AR.format(count); $("sGo").textContent = "دخول " + AR.format(count); };
+$("sClose").onclick = closeSheet;
+$("sGo").onclick = () => {
+  const row = current; if (!row) return;
+  const op = { op: uid(), code: row.code, add: count, at: new Date().toISOString() };
+  row.arrived += count; if (!row.checked_in_at) row.checked_in_at = op.at;
+  queue.push(op); save(); counters(); flush();
+  $("sheet").className = "sheet show done"; $("sSt").textContent = "تم الدخول"; $("sInfo").textContent = AR.format(row.arrived) + " من " + AR.format(row.guests);
+  $("sStep").hidden = $("sGo").hidden = true;
+  showUndo(row, count);
+  setTimeout(() => { if (current === row) closeSheet(); }, 1400);
+};
+function showUndo(row, n) {
+  undoOp = { code: row.code, n };
+  $("tMsg").textContent = "سُجّل دخول " + AR.format(n) + " · " + row.name;
+  $("toast").className = "toast show";
+  clearTimeout(undoTimer); undoTimer = setTimeout(() => { $("toast").className = "toast"; undoOp = null; }, 12000);
+}
+$("tUndo").onclick = () => {
+  if (!undoOp) return; const row = byCode(undoOp.code); if (!row) return;
+  row.arrived = Math.max(0, row.arrived - undoOp.n); if (!row.arrived) row.checked_in_at = null;
+  queue.push({ op: uid(), code: row.code, add: -undoOp.n, at: new Date().toISOString() }); save(); flush();
+  $("tMsg").textContent = "تم التراجع"; undoOp = null; counters();
+};
+
+/* lookup */
+function codeFrom(text) { const t = String(text || "").trim(); const m = t.match(/#([A-Za-z0-9]{6,12})$/); return (m ? m[1] : t).toUpperCase(); }
+async function lookup(raw) {
+  const code = codeFrom(raw); if (!code || sheetOpen) return;
+  if (code === lastCode && Date.now() - lastAt < 3000) return;
+  lastCode = code; lastAt = Date.now();
+  let row = byCode(code);
+  if (!row && navigator.onLine && !queue.length) { await refresh(); row = byCode(code); }
+  showSheet(row, code);
+}
+
+/* camera */
 async function startCam() {
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
@@ -103,34 +231,53 @@ async function startCam() {
     const cv = $("cv"), g = cv.getContext("2d", { willReadFrequently: true });
     const loop = () => {
       if (!stream) return;
-      if (v.readyState >= 2) {
+      if (!sheetOpen && v.readyState >= 2 && !$("scanTab").hidden) {
         const w = 480, h = Math.round(w * v.videoHeight / v.videoWidth) || 640;
         cv.width = w; cv.height = h; g.drawImage(v, 0, 0, w, h);
         const hit = window.jsQR && jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
-        if (hit && hit.data) check(hit.data);
+        if (hit && hit.data) lookup(hit.data);
       }
       requestAnimationFrame(loop);
     };
     loop();
-  } catch (e) { $("camErr").textContent = "لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات المتصفح أو اكتب الرمز يدوياً."; }
+  } catch (e) { $("camErr").textContent = "لم يُسمح باستخدام الكاميرا. افتح الصفحة في Safari أو Chrome واسمح بالكاميرا، أو اكتب الرمز يدوياً."; }
 }
 function stopCam() { if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; }
+
+/* search */
+function search() {
+  const q = $("q").value.trim(); const box = $("results"); box.textContent = "";
+  if (!q) return;
+  snap.rows.filter((r) => r.name.includes(q)).slice(0, 30).forEach((r) => {
+    const b = document.createElement("button"); b.className = "res"; b.type = "button";
+    const n = document.createElement("span"); n.textContent = r.name;
+    const s = document.createElement("small"); s.textContent = !r.attending ? "اعتذر" : AR.format(r.arrived) + " من " + AR.format(r.guests);
+    b.append(n, s); b.onclick = () => { lastCode = ""; showSheet(r); }; box.append(b);
+  });
+  if (!box.children.length) { const p = document.createElement("p"); p.textContent = "لا يوجد ضيف بهذا الاسم"; box.append(p); }
+}
+$("q").addEventListener("input", search);
+
+/* lock / unlock */
 async function unlock() {
   const p = $("pin").value.trim(); if (!p) return;
-  try {
-    await milkaRpc("staff_checkin", { p_pin: p, p_code: "------", p_confirm: false });
-    pin = p; sessionStorage.setItem("milka-staff-pin", p); enter();
-  } catch (e) { $("pinErr").textContent = String(e.message).includes("bad_pin") ? "رمز الطاقم غير صحيح" : "تعذّر الاتصال"; }
+  try { await milkaRpc("staff_action", { p_pin: p, p_action: "verify" }); pin = p; sessionStorage.setItem("milka-staff-pin", p); enter(); }
+  catch (e) { $("pinErr").textContent = String(e.message).includes("bad_pin") ? "رمز الطاقم غير صحيح" : "تعذّر الاتصال، تأكد من الإنترنت"; }
 }
-function enter() {
-  $("lock").hidden = true; $("scanner").hidden = false; startCam(); counts();
-  const h = location.hash.slice(1); if (h) { check(h); history.replaceState(null, "", location.pathname); }
+async function enter() {
+  $("lock").hidden = true; $("app").hidden = false; counters();
+  await flush(); await refresh(); startCam();
+  const h = location.hash.slice(1); if (h) { history.replaceState(null, "", location.pathname); lookup(h); }
 }
-function lock() { stopCam(); pin = ""; sessionStorage.removeItem("milka-staff-pin"); $("scanner").hidden = true; $("lock").hidden = false; }
-$("unlock").addEventListener("click", unlock);
+function lock() { stopCam(); pin = ""; sessionStorage.removeItem("milka-staff-pin"); $("app").hidden = true; $("lock").hidden = false; }
+$("unlock").onclick = unlock;
 $("pin").addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
-$("go").addEventListener("click", () => { last = ""; check($("code").value); });
-$("lockBtn").addEventListener("click", lock);
+$("go").onclick = () => { lastCode = ""; lookup($("code").value); };
+$("lockBtn").onclick = lock;
+document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
+  $("scanTab").hidden = b.dataset.tab !== "scanTab"; $("searchTab").hidden = b.dataset.tab !== "searchTab";
+});
 if (pin) enter();
 }
 </script>

@@ -8,97 +8,323 @@
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <style>
-:root{--mocha:#8f7560;--dd:#3f3128;--cream:#f7efe4;--gold:#ecd8aa;--line:rgba(236,216,170,.3)}
-*{box-sizing:border-box}
+:root{--mocha:#8f7560;--md:#5f4b3c;--dd:#3f3128;--cream:#f7efe4;--gold:#ecd8aa;--line:rgba(236,216,170,.28);--ok:#2f7d4f;--warn:#b7791f;--bad:#a83a32}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--mocha);color:var(--cream);font:400 16px/1.6 Tajawal,system-ui,sans-serif}
-main{max-width:860px;margin:0 auto;padding:28px 16px 48px}
+main{max-width:900px;margin:0 auto;padding:24px 14px 60px}
 h1{font:700 40px/1.3 "Aref Ruqaa",serif;margin:0;text-align:center}
-.sub{text-align:center;opacity:.8;margin:0 0 20px}
-input,button{font:inherit}
+.sub{text-align:center;opacity:.8;margin:0 0 18px}
+input,button,select,textarea{font:inherit}
+.btn{min-height:44px;border:0;border-radius:12px;background:var(--gold);color:var(--dd);font-weight:700;padding:0 16px;cursor:pointer}
+.ghost{background:transparent;color:var(--cream);border:1px solid var(--line)}
 .key{display:grid;gap:10px;max-width:360px;margin:30px auto}
-.key input{padding:12px;border-radius:12px;border:1px solid var(--gold);background:#fbf6ee;color:var(--dd);min-height:50px;text-align:center;direction:ltr}
-.btn{min-height:46px;border:0;border-radius:12px;background:var(--gold);color:var(--dd);font-weight:700;padding:0 18px;cursor:pointer}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.key input,.in{padding:11px 12px;border-radius:12px;border:1px solid var(--gold);background:#fbf6ee;color:var(--dd);min-height:46px}
+.err{color:#ffd2c2;min-height:1.2em;margin:0}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .stats div{background:rgba(63,49,40,.35);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
-.stats b{display:block;font-size:28px}
-.stats span{font-size:13px;opacity:.8}
-.tools{display:flex;gap:8px;margin-bottom:12px}
-.tools input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--cream)}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
-th{font-weight:500;opacity:.8;font-size:13px}
-.num{white-space:nowrap}
-.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;white-space:nowrap}
-.in{background:#2f7d4f}.wait{background:rgba(236,216,170,.25)}.no{background:#a83a32}
-.msg{opacity:.8;font-size:14px}
-.err{color:#ffd2c2;text-align:center;min-height:1.2em}
-@media(max-width:600px){thead{display:none}tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}td{border:0;padding:0}td.msg{grid-column:1/3}}
+.stats b{display:block;font-size:26px;line-height:1.2}
+.stats span{font-size:12px;opacity:.8}
+@media(max-width:560px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--cream);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--gold);color:var(--dd);font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar input{flex:1 1 200px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(63,49,40,.3);color:var(--cream);min-height:44px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.chips button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--cream);cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--cream);color:var(--dd)}
+.list{display:grid;gap:10px}
+.item{background:rgba(63,49,40,.35);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.nm{font-weight:700;font-size:17px}
+.meta{font-size:14px;opacity:.85}
+.msg{font-size:14px;opacity:.8;margin-top:4px}
+.tag{flex:none;display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;white-space:nowrap}
+.t-wait{background:rgba(236,216,170,.22)}.t-yes{background:#4d6b55}.t-in{background:var(--ok)}.t-part{background:var(--warn)}.t-no{background:var(--bad)}.t-walk{background:#6a4f8a}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.acts a,.acts button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--cream);font-size:14px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.acts .wa{border-color:#4caf7a;color:#cdf0da}
+.acts .del{border-color:rgba(255,160,150,.5);color:#ffd2c2}
+.add{display:grid;gap:12px}
+.add textarea{min-height:180px;padding:12px;border-radius:12px;border:1px solid var(--gold);background:#fbf6ee;color:var(--dd)}
+.hint{font-size:14px;opacity:.85}
+.row3{display:grid;grid-template-columns:2fr 1.4fr .8fr auto;gap:8px}
+@media(max-width:560px){.row3{grid-template-columns:1fr 1fr}}
+dialog{border:0;border-radius:20px;padding:0;max-width:420px;width:calc(100% - 28px);background:var(--md);color:var(--cream)}
+dialog::backdrop{background:rgba(20,14,10,.6)}
+.dlg{padding:20px;display:grid;gap:12px}
+.dlg h3{margin:0;font-size:20px}
+.dlg label{display:grid;gap:4px;font-size:14px}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--cream);font-size:22px;cursor:pointer}
+.step b{min-width:40px;text-align:center;font-size:24px}
+.qr{background:#fffaf2;border-radius:16px;padding:16px;display:grid;justify-items:center;gap:6px;color:var(--dd)}
+.qr canvas{width:220px;height:220px}
+.foot{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap}
+.live{font-size:13px;opacity:.85;display:flex;align-items:center;gap:6px}
+.empty{text-align:center;opacity:.8;padding:30px 10px;border:1px dashed var(--line);border-radius:16px}
 </style>
 </head>
 <body>
 <main>
   <h1>قائمة الضيوف</h1>
   <p class="sub">ملكة باسل وريم · لأهل العروسين فقط</p>
+
   <section id="lock">
-    <div class="key"><label for="key">رمز العائلة</label><input id="key" autocomplete="off"><button class="btn" id="open">عرض القائمة</button><p class="err" id="err"></p></div>
+    <div class="key"><label for="key">رمز العائلة</label><input id="key" autocomplete="off" dir="ltr"><button class="btn" id="open">عرض القائمة</button><p class="err" id="err"></p></div>
   </section>
-  <section id="list" hidden>
+
+  <section id="app" hidden>
     <div class="stats">
+      <div><b id="sInv">٠</b><span>عائلة مدعوة</span></div>
+      <div><b id="sWait">٠</b><span>لم يردوا</span></div>
       <div><b id="sP">٠</b><span>شخص سيحضر</span></div>
-      <div><b id="sA">٠</b><span>رد بالقبول</span></div>
-      <div><b id="sD">٠</b><span>اعتذار</span></div>
+      <div><b id="sD">٠</b><span>اعتذروا</span></div>
       <div><b id="sIn">٠</b><span>وصلوا</span></div>
     </div>
-    <div class="tools"><input id="q" placeholder="بحث بالاسم"><button class="btn" id="csv">تحميل Excel</button><button class="btn" id="reload">تحديث</button></div>
-    <table><thead><tr><th>الاسم</th><th>العدد</th><th>الحالة</th><th>الهاتف</th><th>التهنئة</th></tr></thead><tbody id="rows"></tbody></table>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="listTab">القائمة</button>
+      <button role="tab" aria-selected="false" data-tab="addTab">إضافة مدعوين</button>
+    </div>
+
+    <div id="listTab">
+      <div class="bar">
+        <input id="q" placeholder="بحث بالاسم أو الهاتف">
+        <button class="btn ghost" id="csv">تحميل Excel</button>
+        <label class="live"><input type="checkbox" id="auto"> تحديث تلقائي</label>
+      </div>
+      <div class="chips" id="chips">
+        <button aria-pressed="true" data-f="all">الكل</button>
+        <button aria-pressed="false" data-f="wait">لم يرد</button>
+        <button aria-pressed="false" data-f="yes">مؤكد</button>
+        <button aria-pressed="false" data-f="in">وصل</button>
+        <button aria-pressed="false" data-f="no">اعتذر</button>
+        <button aria-pressed="false" data-f="walk">رد بدون دعوة</button>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+
+    <div id="addTab" hidden>
+      <div class="add">
+        <p class="hint">أضف عائلة واحدة:</p>
+        <div class="row3">
+          <input class="in" id="aName" placeholder="الاسم (مثال: عائلة سالم العوفي)">
+          <input class="in" id="aPhone" placeholder="الهاتف 968XXXXXXXX" dir="ltr" inputmode="tel">
+          <input class="in" id="aSeats" type="number" min="1" max="20" value="2" aria-label="عدد المقاعد">
+          <button class="btn" id="addOne">إضافة</button>
+        </div>
+        <p class="hint">أو الصق قائمة كاملة، كل عائلة في سطر: <b>الاسم، الهاتف، عدد المقاعد</b> (يمكن نسخها من Excel مباشرة).</p>
+        <textarea id="bulk" placeholder="عائلة سالم العوفي، 96891234567، 4&#10;مريم الريامي، 96899887766، 2"></textarea>
+        <div class="foot"><button class="btn" id="addBulk">إضافة القائمة</button><p class="err" id="addMsg"></p></div>
+      </div>
+    </div>
   </section>
 </main>
+
+<dialog id="dlg"><form method="dialog" class="dlg" id="dlgBody"></form></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
 const AR = new Intl.NumberFormat("ar-EG");
-let key = sessionStorage.getItem("milka-family-key") || new URLSearchParams(location.search).get("key") || "";
-let data = [];
+let key = sessionStorage.getItem("milka-family-key") || "";
+let data = { invitees: [], walkins: [] };
+let filter = "all", timer = null;
+
 const el = (t, cls, txt) => { const n = document.createElement(t); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
-function time(t) { return new Date(t).toLocaleTimeString("ar-OM", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Muscat" }); }
+const time = (t) => new Date(t).toLocaleTimeString("ar-OM", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Muscat" });
+const inviteLink = (token) => new URL("index.html?i=" + token, location.href).href;
+const scanLink = (code) => new URL("scan.html#" + code, location.href).href;
+const digits = (p) => String(p || "").replace(/[^\d]/g, "");
+
+async function act(action, args) {
+  const res = await milkaRpc("admin_action", { p_key: key, p_action: action, p_args: args || {} });
+  data = res; render(); return res;
+}
+function statusOf(r) {
+  if (!r) return ["wait", "لم يرد", "t-wait"];
+  if (!r.attending) return ["no", "اعتذر", "t-no"];
+  if (r.arrived >= r.guests && r.arrived > 0) return ["in", "وصل " + (r.checked_in_at ? time(r.checked_in_at) : ""), "t-in"];
+  if (r.arrived > 0) return ["in", "وصل " + AR.format(r.arrived) + " من " + AR.format(r.guests), "t-part"];
+  return ["yes", "مؤكد", "t-yes"];
+}
+function rows() {
+  const out = data.invitees.map((i) => ({ kind: "inv", inv: i, r: i.rsvp, name: i.name, phone: i.phone || (i.rsvp && i.rsvp.phone) || "" }));
+  for (const w of data.walkins) out.push({ kind: "walk", inv: null, r: w, name: w.name, phone: w.phone || "" });
+  return out;
+}
 function render() {
-  const q = $("q").value.trim();
-  const rows = $("rows"); rows.textContent = "";
-  const yes = data.filter((r) => r.attending);
+  const all = rows();
+  const reps = all.map((x) => x.r).filter(Boolean);
+  const yes = reps.filter((r) => r.attending);
+  $("sInv").textContent = AR.format(data.invitees.length);
+  $("sWait").textContent = AR.format(data.invitees.filter((i) => !i.rsvp).length);
   $("sP").textContent = AR.format(yes.reduce((s, r) => s + r.guests, 0));
-  $("sA").textContent = AR.format(yes.length);
-  $("sD").textContent = AR.format(data.length - yes.length);
-  $("sIn").textContent = AR.format(yes.filter((r) => r.checked_in_at).reduce((s, r) => s + r.guests, 0));
-  for (const r of data) {
-    if (q && !r.name.includes(q)) continue;
-    const tr = el("tr");
-    tr.append(el("td", "", r.name), el("td", "num", r.attending ? AR.format(r.guests) : "-"));
-    const st = el("td"); st.append(r.attending ? (r.checked_in_at ? el("span", "tag in", "وصل " + time(r.checked_in_at)) : el("span", "tag wait", "مؤكد")) : el("span", "tag no", "اعتذر"));
-    tr.append(st, el("td", "num", r.phone || ""), el("td", "msg", r.message || ""));
-    rows.append(tr);
+  $("sD").textContent = AR.format(reps.length - yes.length);
+  $("sIn").textContent = AR.format(yes.reduce((s, r) => s + (r.arrived || 0), 0));
+  const q = $("q").value.trim();
+  const list = $("list"); list.textContent = "";
+  let shown = 0;
+  for (const x of all) {
+    const [st, label, cls] = statusOf(x.r);
+    if (filter === "walk" ? x.kind !== "walk" : filter !== "all" && st !== filter) continue;
+    if (q && !(x.name.includes(q) || digits(x.phone).includes(digits(q) || "@@") || (x.r && x.r.name.includes(q)))) continue;
+    shown++;
+    const card = el("div", "item");
+    const top = el("div", "top");
+    const left = el("div");
+    left.append(el("div", "nm", x.name));
+    const meta = [];
+    if (x.inv) meta.push("مدعو: " + AR.format(x.inv.seats));
+    if (x.r && x.r.attending) meta.push("سيحضر " + AR.format(x.r.guests));
+    if (x.r && x.r.name !== x.name) meta.push("ردّ باسم: " + x.r.name);
+    if (x.phone) meta.push(x.phone);
+    left.append(el("div", "meta", meta.join(" · ")));
+    if (x.r && x.r.message) left.append(el("div", "msg", "«" + x.r.message + "»"));
+    const tags = el("div");
+    tags.append(el("span", "tag " + cls, label));
+    if (x.kind === "walk") { tags.append(" "); tags.append(el("span", "tag t-walk", "بدون دعوة")); }
+    top.append(left, tags);
+    card.append(top);
+    const acts = el("div", "acts");
+    if (x.inv) {
+      const msg = "السلام عليكم ورحمة الله وبركاته\nيسعدنا دعوتكم لحضور ملكة باسل وريم\nيوم الجمعة ٨ يناير ٢٠٢٧ الساعة الثامنة مساءً، قاعة أجوان للمناسبات والمؤتمرات.\nنرجو تأكيد الحضور من دعوتكم الخاصة:\n" + inviteLink(x.inv.token);
+      const wa = el("a", "wa", x.r ? "إرسال الدعوة مجدداً" : "واتساب");
+      wa.href = "https://wa.me/" + digits(x.phone) + "?text=" + encodeURIComponent(msg); wa.target = "_blank"; wa.rel = "noopener";
+      const copy = el("button", "", "نسخ الرابط");
+      copy.onclick = async () => { try { await navigator.clipboard.writeText(inviteLink(x.inv.token)); copy.textContent = "تم النسخ"; } catch (e) { prompt("انسخ الرابط:", inviteLink(x.inv.token)); } };
+      acts.append(wa, copy);
+    }
+    if (x.r && x.r.attending) {
+      const qb = el("button", "", "البطاقة"); qb.onclick = () => showCard(x); acts.append(qb);
+      const ib = el("button", "", "تسجيل دخول"); ib.onclick = () => editArrival(x.r); acts.append(ib);
+    }
+    const ed = el("button", "", "تعديل"); ed.onclick = () => editItem(x); acts.append(ed);
+    const del = el("button", "del", "حذف"); del.onclick = () => delItem(x); acts.append(del);
+    card.append(acts);
+    list.append(card);
   }
+  if (!shown) list.append(el("div", "empty", data.invitees.length || data.walkins.length ? "لا توجد نتائج" : "لا يوجد مدعوون بعد. أضف القائمة من «إضافة مدعوين»."));
+}
+function openDlg(build) { const f = $("dlgBody"); f.textContent = ""; build(f); $("dlg").showModal(); }
+function field(f, label, input) { const l = el("label"); l.append(label, input); f.append(l); return input; }
+function inp(v, attrs) { const i = el("input", "in"); i.value = v == null ? "" : v; Object.assign(i, attrs || {}); return i; }
+function stepper(f, label, val, min, max) {
+  const wrap = el("div"); wrap.append(el("div", "", label));
+  const s = el("div", "step"); const minus = el("button", "", "−"), b = el("b", "", AR.format(val)), plus = el("button", "", "+");
+  minus.type = plus.type = "button"; const st = { v: val };
+  minus.onclick = () => { st.v = Math.max(min, st.v - 1); b.textContent = AR.format(st.v); };
+  plus.onclick = () => { st.v = Math.min(max, st.v + 1); b.textContent = AR.format(st.v); };
+  s.append(minus, b, plus); wrap.append(s); f.append(wrap); return st;
+}
+function footer(f, onSave) {
+  const ft = el("div", "foot"); const save = el("button", "btn", "حفظ"); const cancel = el("button", "btn ghost", "إلغاء");
+  save.type = "button"; cancel.value = "cancel";
+  save.onclick = async () => { save.disabled = true; try { await onSave(); $("dlg").close(); } catch (e) { alertMsg(f, e); } finally { save.disabled = false; } };
+  ft.append(save, cancel); f.append(ft);
+}
+function alertMsg(f, e) { let p = f.querySelector(".err"); if (!p) { p = el("p", "err"); f.append(p); } p.textContent = "تعذّر الحفظ، حاول مجدداً"; }
+function editItem(x) {
+  openDlg((f) => {
+    f.append(el("h3", "", "تعديل: " + x.name));
+    let nm, ph, seats, guests, att;
+    if (x.inv) {
+      nm = field(f, "اسم العائلة", inp(x.inv.name));
+      ph = field(f, "الهاتف", inp(x.inv.phone, { dir: "ltr" }));
+      seats = stepper(f, "عدد المقاعد المسموح", x.inv.seats, 1, 20);
+    }
+    if (x.r) {
+      att = el("select", "in"); att.innerHTML = '<option value="1">سيحضر</option><option value="0">اعتذر</option>'; att.value = x.r.attending ? "1" : "0";
+      field(f, "الرد", att);
+      guests = stepper(f, "عدد الحضور", Math.max(1, x.r.guests), 1, 20);
+    }
+    footer(f, async () => {
+      if (x.inv) await act("update_invitee", { id: x.inv.id, name: nm.value.trim() || x.inv.name, phone: ph.value.trim(), seats: seats.v });
+      if (x.r) await act("update_rsvp", { code: x.r.code, attending: att.value === "1", guests: guests.v });
+    });
+  });
+}
+function editArrival(r) {
+  openDlg((f) => {
+    f.append(el("h3", "", "تسجيل دخول: " + r.name));
+    f.append(el("p", "meta", "سيحضر " + AR.format(r.guests) + " · دخل حتى الآن " + AR.format(r.arrived || 0)));
+    const st = stepper(f, "عدد من دخل", r.arrived || r.guests, 0, r.guests);
+    footer(f, () => act("set_arrived", { code: r.code, arrived: st.v }));
+  });
+}
+function showCard(x) {
+  openDlg((f) => {
+    f.append(el("h3", "", "بطاقة الدخول"));
+    const box = el("div", "qr"); const cv = el("canvas"); cv.width = cv.height = 440;
+    const qr = qrcode(0, "M"); qr.addData(scanLink(x.r.code)); qr.make();
+    const g = cv.getContext("2d"), n = qr.getModuleCount(), c = Math.floor(400 / n), off = (440 - c * n) / 2;
+    g.fillStyle = "#fffaf2"; g.fillRect(0, 0, 440, 440); g.fillStyle = "#3f3128";
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (qr.isDark(i, j)) g.fillRect(off + j * c, off + i * c, c, c);
+    box.append(cv, el("b", "", x.r.name), el("span", "", "عدد الحضور: " + AR.format(x.r.guests)), el("span", "", "CODE " + x.r.code));
+    f.append(box);
+    if (x.inv) f.append(el("p", "hint", "إذا فقد الضيف البطاقة: أرسل له رابط دعوته مجدداً من زر واتساب، وستظهر بطاقته عند فتحه على أي جوال."));
+    const ft = el("div", "foot"); const c2 = el("button", "btn", "إغلاق"); c2.value = "close"; ft.append(c2); f.append(ft);
+  });
+}
+async function delItem(x) {
+  const what = x.inv ? "حذف " + x.name + " من قائمة المدعوين" + (x.r ? " (يبقى ردّه في القائمة كرد بدون دعوة)" : "") : "حذف رد " + x.name + "؟ ستتوقف بطاقة دخوله عن العمل.";
+  if (!confirm(what + "؟")) return;
+  if (x.inv) await act("delete_invitee", { id: x.inv.id }); else await act("delete_rsvp", { code: x.r.code });
+}
+function parseBulk(text) {
+  return text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => {
+    const parts = l.split(/\t|،|,|;/).map((p) => p.trim());
+    const name = parts[0] || "";
+    let phone = "", seats = 1;
+    for (const p of parts.slice(1)) {
+      const d = p.replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[^\d+]/g, "");
+      if (!d) continue;
+      if (d.replace("+", "").length >= 7) phone = d; else seats = Math.max(1, Math.min(20, Number(d) || 1));
+    }
+    return { name, phone, seats };
+  }).filter((r) => r.name);
 }
 async function load() {
   try {
-    data = await milkaRpc("admin_list", { p_key: key });
+    await act("list");
     sessionStorage.setItem("milka-family-key", key);
-    $("lock").hidden = true; $("list").hidden = false; render();
+    $("lock").hidden = true; $("app").hidden = false;
   } catch (e) {
     $("err").textContent = String(e.message).includes("bad_key") ? "رمز العائلة غير صحيح" : "تعذّر الاتصال";
     sessionStorage.removeItem("milka-family-key");
   }
 }
-$("open").addEventListener("click", () => { key = $("key").value.trim(); load(); });
+$("open").onclick = () => { key = $("key").value.trim(); load(); };
 $("key").addEventListener("keydown", (e) => { if (e.key === "Enter") { key = $("key").value.trim(); load(); } });
 $("q").addEventListener("input", render);
-$("reload").addEventListener("click", load);
-$("csv").addEventListener("click", () => {
+document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
+  $("listTab").hidden = b.dataset.tab !== "listTab"; $("addTab").hidden = b.dataset.tab !== "addTab";
+});
+$("chips").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; filter = b.dataset.f; $("chips").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); render(); };
+$("addOne").onclick = async () => {
+  const name = $("aName").value.trim(); if (!name) { $("addMsg").textContent = "اكتب الاسم"; return; }
+  try { const r = await act("add_invitees", { rows: [{ name, phone: $("aPhone").value.trim(), seats: Number($("aSeats").value) || 1 }] }); $("addMsg").textContent = "تمت إضافة " + AR.format(r.added); $("aName").value = ""; $("aPhone").value = ""; } catch (e) { $("addMsg").textContent = "تعذّرت الإضافة"; }
+};
+$("addBulk").onclick = async () => {
+  const list = parseBulk($("bulk").value); if (!list.length) { $("addMsg").textContent = "القائمة فارغة"; return; }
+  if (!confirm("إضافة " + list.length + " عائلة إلى القائمة؟")) return;
+  try { const r = await act("add_invitees", { rows: list }); $("addMsg").textContent = "تمت إضافة " + AR.format(r.added) + " عائلة"; $("bulk").value = ""; } catch (e) { $("addMsg").textContent = "تعذّرت الإضافة"; }
+};
+$("auto").onchange = () => { clearInterval(timer); if ($("auto").checked) timer = setInterval(() => act("list").catch(() => {}), 15000); };
+$("csv").onclick = () => {
   const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-  const lines = [["الاسم", "العدد", "الحالة", "وقت الوصول", "الهاتف", "التهنئة", "الرمز"].map(esc).join(",")];
-  for (const r of data) lines.push([r.name, r.attending ? r.guests : 0, r.attending ? "مؤكد" : "اعتذر", r.checked_in_at ? time(r.checked_in_at) : "", r.phone, r.message, r.code].map(esc).join(","));
+  const lines = [["الاسم", "الهاتف", "المقاعد", "الحالة", "سيحضر", "دخل", "وقت الوصول", "التهنئة", "رابط الدعوة", "الرمز"].map(esc).join(",")];
+  for (const x of rows()) {
+    const r = x.r;
+    lines.push([x.name, x.phone, x.inv ? x.inv.seats : "", statusOf(r)[1], r && r.attending ? r.guests : 0, r ? r.arrived || 0 : 0,
+      r && r.checked_in_at ? time(r.checked_in_at) : "", r ? r.message : "", x.inv ? inviteLink(x.inv.token) : "", r ? r.code : ""].map(esc).join(","));
+  }
   const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
   const a = el("a"); a.href = URL.createObjectURL(blob); a.download = "ضيوف-ملكة-باسل-وريم.csv"; a.click();
-});
+};
 if (key) load();
 }
 </script>

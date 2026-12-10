@@ -22,6 +22,7 @@
   --fh:"Aref Ruqaa",serif;--fb:"Tajawal",system-ui,sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0;overflow-x:clip;background:var(--mocha-d)}
 body{font:400 17px/1.75 var(--fb);color:var(--cream);-webkit-font-smoothing:antialiased}
 @media(max-width:520px){body::before{display:none}}
@@ -204,6 +205,7 @@ p{margin:0}
 .choice label:has(input:checked){background:rgba(236,216,170,.18);border-color:var(--gold-l);box-shadow:inset 0 0 0 1px var(--gold-l)}
 .choice input{position:absolute;opacity:0;pointer-events:none}
 .choice label:has(input:focus-visible){outline:2px solid var(--gold-l)}
+.invfor{text-align:center;font-size:16px;padding:10px 12px;border:1px solid rgba(236,216,170,.45);border-radius:14px;background:rgba(63,49,40,.25)}
 .err{min-height:1.2em;font-size:14px;color:#ffd2c2;margin:0}
 .send{min-height:56px;border:0;border-radius:999px;cursor:pointer;font:700 18px var(--fb);color:#fff8f2;background:radial-gradient(circle at 35% 30%,#e08a5b,#b4552b);box-shadow:0 3px 0 #8e3f1d,0 12px 24px -12px rgba(0,0,0,.6)}
 .send:active{transform:translateY(2px);box-shadow:0 1px 0 #8e3f1d}
@@ -221,6 +223,7 @@ p{margin:0}
   <h2 id="rt" lang="en" dir="ltr">RSVP</h2>
   <p class="sub">نرجو تأكيد الحضور قبل ٣٠ ديسمبر ٢٠٢٦، وستصلك بطاقة دخول شخصية برمز QR تُبرز عند الوصول</p>
   <form class="form" id="form" novalidate>
+    <p class="invfor" id="invFor" hidden></p>
     <label class="field"><span>الاسم الكريم</span><input id="fName" maxlength="60" autocomplete="name" required></label>
     <label class="field"><span>رقم الهاتف (اختياري)</span><input id="fPhone" maxlength="20" inputmode="tel" autocomplete="tel" dir="ltr"></label>
     <fieldset class="choice"><legend>هل ستشاركوننا الفرحة؟</legend>
@@ -371,6 +374,14 @@ function remember(extra) { saved = Object.assign({ device }, saved || {}, extra)
 remember({});
 
 const form = $("form");
+const qsTok = new URLSearchParams(location.search).get("i");
+if (qsTok && /^[a-z0-9]{6,16}$/i.test(qsTok)) remember({ token: qsTok.toLowerCase() });
+const token = saved && saved.token ? saved.token : null;
+function setSeats(max) {
+  const sel = $("fCount"), cur = Number(sel.value) || 1; sel.textContent = "";
+  for (let n = 1; n <= max; n++) { const o = document.createElement("option"); o.value = n; o.textContent = AR.format(n); sel.append(o); }
+  sel.value = String(Math.min(cur, max));
+}
 const att = () => form.querySelector("input[name=att]:checked").value === "yes";
 form.addEventListener("change", () => { $("cntWrap").hidden = !att(); });
 
@@ -433,7 +444,7 @@ form.addEventListener("submit", async (e) => {
   $("err").textContent = ""; $("send").disabled = true; $("send").textContent = "جارٍ الإرسال";
   try {
     const rows = await milkaRpc("submit_rsvp", { p_device: device, p_name: name, p_phone: $("fPhone").value.trim(),
-      p_attending: att(), p_guests: Number($("fCount").value), p_message: $("fMsg").value.trim() });
+      p_attending: att(), p_guests: Number($("fCount").value), p_message: $("fMsg").value.trim(), p_token: token });
     const p = rows[0];
     remember({ name, phone: $("fPhone").value.trim(), attending: p.attending, guests: p.guests, message: $("fMsg").value.trim() });
     await showPass(p);
@@ -443,8 +454,19 @@ form.addEventListener("submit", async (e) => {
   } finally { $("send").disabled = false; $("send").textContent = "تأكيد الرد"; }
 });
 
+/* personal invite link: name, seat limit, and the card on any phone */
+if (token) {
+  milkaRpc("get_invite", { p_token: token }).then((inv) => {
+    if (!inv) return;
+    $("invFor").textContent = "دعوة خاصة بـ " + inv.name + " · " + AR.format(inv.seats) + (inv.seats > 1 ? " مقاعد" : " مقعد");
+    $("invFor").hidden = false;
+    setSeats(inv.seats);
+    if (!$("fName").value) $("fName").value = inv.name;
+    if (inv.pass) { remember({ name: inv.pass.name, attending: inv.pass.attending, guests: inv.pass.guests }); showPass(inv.pass); }
+  }).catch(() => {});
+}
 /* returning guest: restore their pass */
-if (saved && saved.name) {
+if (!token && saved && saved.name) {
   $("fName").value = saved.name || ""; $("fPhone").value = saved.phone || ""; $("fMsg").value = saved.message || "";
   if (saved.attending === false) form.querySelector("input[value=no]").checked = true;
   $("fCount").value = String(saved.guests || 1); $("cntWrap").hidden = saved.attending === false;
