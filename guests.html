@@ -314,7 +314,12 @@ $("addBulk").onclick = async () => {
   try { const r = await act("add_invitees", { rows: list }); $("addMsg").textContent = "تمت إضافة " + AR.format(r.added) + " عائلة"; $("bulk").value = ""; } catch (e) { $("addMsg").textContent = "تعذّرت الإضافة"; }
 };
 $("auto").onchange = () => { clearInterval(timer); if ($("auto").checked) timer = setInterval(() => act("list").catch(() => {}), 15000); };
-$("csv").onclick = () => {
+function loadExcelJS() {
+  if (window.ExcelJS) return Promise.resolve();
+  const srcs = ["https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js", "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"];
+  return srcs.reduce((p, src) => p.catch(() => new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); })), Promise.reject());
+}
+function exportCSV() {
   const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
   const lines = [["الاسم", "الهاتف", "المقاعد", "الحالة", "سيحضر", "دخل", "وقت الوصول", "التهنئة", "رابط الدعوة", "الرمز"].map(esc).join(",")];
   for (const x of rows()) {
@@ -324,6 +329,105 @@ $("csv").onclick = () => {
   }
   const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
   const a = el("a"); a.href = URL.createObjectURL(blob); a.download = "ضيوف-ملكة-باسل-وريم.csv"; a.click();
+}
+async function exportXLSX() {
+  const C = { mocha: "FF5F4B3C", mochaL: "FF8F7560", mochaD: "FF3F3128", gold: "FFC9A25C", goldL: "FFE2C68C", champ: "FFEBDCB9", cream: "FFFBF7F0", cream2: "FFF4ECDF", line: "FFE3CFA6", white: "FFFFFFFF" };
+  const F = "Arial";
+  const fill = (c) => ({ type: "pattern", pattern: "solid", fgColor: { argb: c } });
+  const thin = { style: "thin", color: { argb: C.line } };
+  const box = { top: thin, left: thin, bottom: thin, right: thin };
+  const list = rows();
+  const reps = list.map((x) => x.r).filter(Boolean);
+  const sum = (a) => a.reduce((n, v) => n + (Number(v) || 0), 0);
+  const stats = {
+    fam: data.invitees.length,
+    wait: data.invitees.filter((i) => !i.rsvp).length,
+    yes: sum(reps.filter((r) => r.attending).map((r) => r.guests)),
+    no: reps.filter((r) => !r.attending).length,
+    inn: sum(reps.map((r) => r.arrived))
+  };
+  const wb = new ExcelJS.Workbook();
+  wb.creator = "ملكة باسل و ريم"; wb.created = new Date();
+  const ws = wb.addWorksheet("الضيوف", {
+    views: [{ rightToLeft: true, state: "frozen", ySplit: 5, showGridLines: false }],
+    pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9, margins: { left: .4, right: .4, top: .5, bottom: .5, header: .2, footer: .2 } },
+    properties: { defaultRowHeight: 22 }
+  });
+  const cols = [
+    { h: "#", w: 5 }, { h: "الاسم", w: 26 }, { h: "الهاتف", w: 16 }, { h: "المقاعد", w: 9 }, { h: "الحالة", w: 18 },
+    { h: "سيحضر", w: 9 }, { h: "دخل", w: 8 }, { h: "وقت الوصول", w: 13 }, { h: "التهنئة", w: 38 }, { h: "رابط الدعوة", w: 16 }, { h: "الرمز", w: 14 }
+  ];
+  ws.columns = cols.map((c) => ({ width: c.w }));
+  const last = String.fromCharCode(64 + cols.length);
+  const band = (r, text, opt) => {
+    ws.mergeCells(`A${r}:${last}${r}`);
+    const c = ws.getCell(`A${r}`); c.value = text;
+    c.font = { name: F, size: opt.size, bold: !!opt.bold, color: { argb: opt.color } };
+    c.fill = fill(opt.bg); c.alignment = { horizontal: "center", vertical: "middle", readingOrder: "rtl", wrapText: true };
+    ws.getRow(r).height = opt.h;
+  };
+  band(1, "ملكة باسل و ريم", { size: 24, bold: true, color: C.goldL, bg: C.mocha, h: 46 });
+  band(2, "قائمة الضيوف  ·  الجمعة ٨ يناير ٢٠٢٧  ·  ٨ مساءً  ·  قاعة أجوان للمناسبات والمؤتمرات", { size: 12, color: "FFFFF8EE", bg: C.mochaL, h: 26 });
+  band(3, `العائلات المدعوة ${AR.format(stats.fam)}   ✦   الحضور المؤكد ${AR.format(stats.yes)}   ✦   وصلوا ${AR.format(stats.inn)}   ✦   اعتذروا ${AR.format(stats.no)}   ✦   لم يردوا ${AR.format(stats.wait)}      |      صُدّر ${new Date().toLocaleString("ar-OM", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Muscat" })}`, { size: 11, bold: true, color: C.mocha, bg: C.cream2, h: 26 });
+  band(4, "", { size: 4, color: C.gold, bg: C.gold, h: 4 });
+  const hr = ws.getRow(5); hr.height = 28;
+  cols.forEach((c, i) => {
+    const cell = hr.getCell(i + 1); cell.value = c.h;
+    cell.font = { name: F, size: 11, bold: true, color: { argb: C.mochaD } };
+    cell.fill = fill(C.champ);
+    cell.alignment = { horizontal: "center", vertical: "middle", readingOrder: "rtl" };
+    cell.border = { top: thin, left: thin, right: thin, bottom: { style: "medium", color: { argb: C.gold } } };
+  });
+  const tone = {
+    yes: { bg: "FFE4EEDB", fg: "FF3E6B2E" }, no: { bg: "FFF5E0DC", fg: "FF9A3B2E" },
+    wait: { bg: "FFEEEAE4", fg: "FF7A6F66" }, in: { bg: "FFF5E7C4", fg: "FF7A5A1E" }
+  };
+  list.forEach((x, i) => {
+    const r = x.r, st = statusOf(r);
+    const row = ws.addRow([
+      i + 1, x.name || "", x.phone || "", x.inv ? x.inv.seats : "", st[1],
+      r && r.attending ? r.guests : 0, r ? r.arrived || 0 : 0,
+      r && r.checked_in_at ? time(r.checked_in_at) : "", r && r.message ? r.message : "",
+      x.inv ? { text: "فتح الرابط", hyperlink: inviteLink(x.inv.token) } : "", r ? r.code : ""
+    ]);
+    const bg = i % 2 ? C.cream2 : C.cream;
+    row.height = r && r.message && r.message.length > 40 ? 34 : 22;
+    row.eachCell({ includeEmpty: true }, (cell, n) => {
+      cell.fill = fill(bg); cell.border = box;
+      cell.font = { name: F, size: 11, color: { argb: C.mochaD } };
+      cell.alignment = { vertical: "middle", horizontal: [1, 4, 6, 7, 8, 11].includes(n) ? "center" : "right", readingOrder: "rtl", wrapText: n === 9 };
+    });
+    row.getCell(1).font = { name: F, size: 10, color: { argb: C.mochaL } };
+    row.getCell(2).font = { name: F, size: 11, bold: true, color: { argb: C.mocha } };
+    const t = tone[st[0]];
+    const sc = row.getCell(5); sc.fill = fill(t.bg); sc.font = { name: F, size: 11, bold: true, color: { argb: t.fg } }; sc.alignment = { horizontal: "center", vertical: "middle", readingOrder: "rtl" };
+    if (x.kind === "walk") row.getCell(2).note = "ردّ من الرابط العام (غير مسجّل في القائمة)";
+    if (x.inv) row.getCell(10).font = { name: F, size: 10, underline: true, color: { argb: "FF8A5A2B" } };
+    row.getCell(11).font = { name: "Consolas", size: 10, color: { argb: C.mochaL } };
+    row.getCell(3).numFmt = "@";
+  });
+  const first = 6, lastRow = 5 + list.length;
+  const tr = ws.addRow(["", "المجموع", "", list.length ? { formula: `SUM(D${first}:D${lastRow})` } : 0, "",
+    list.length ? { formula: `SUM(F${first}:F${lastRow})` } : 0, list.length ? { formula: `SUM(G${first}:G${lastRow})` } : 0, "", "", "", ""]);
+  tr.height = 28;
+  tr.eachCell({ includeEmpty: true }, (cell, n) => {
+    cell.fill = fill(C.mocha); cell.font = { name: F, size: 12, bold: true, color: { argb: C.goldL } };
+    cell.alignment = { horizontal: n === 2 ? "right" : "center", vertical: "middle", readingOrder: "rtl" };
+    cell.border = { top: { style: "medium", color: { argb: C.gold } } };
+  });
+  ws.autoFilter = { from: { row: 5, column: 1 }, to: { row: 5, column: cols.length } };
+  ws.headerFooter.oddFooter = "&C&\"Arial\"&9ملكة باسل و ريم  ·  صفحة &P من &N";
+  ws.pageSetup.printTitlesRow = "5:5";
+  const buf = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  const a = el("a"); a.href = URL.createObjectURL(blob); a.download = "ضيوف-ملكة-باسل-وريم.xlsx"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$("csv").onclick = async () => {
+  const b = $("csv"), label = b.textContent; b.disabled = true; b.textContent = "جارٍ التجهيز…";
+  try { await loadExcelJS(); await exportXLSX(); }
+  catch (e) { console.error(e); exportCSV(); }
+  finally { b.disabled = false; b.textContent = label; }
 };
 if (key) load();
 }
