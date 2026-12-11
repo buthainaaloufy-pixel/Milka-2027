@@ -303,7 +303,7 @@ tick(); setInterval(tick, 1000);
 
 /* sound: envelope effect + looping music (starts on the envelope tap, which phones require) */
 const music = new Audio(); music.loop = true; music.preload = "auto"; music.volume = 0.0;
-const sfx = new Audio(); sfx.preload = "auto"; sfx.volume = 0.85;
+const sfx = new Audio(); sfx.preload = "auto"; sfx.volume = 0.7;
 if (A.music && A.music.startsWith("http")) music.src = A.music;
 if (A.sfx && A.sfx.startsWith("http")) sfx.src = A.sfx;
 let soundOn = true;
