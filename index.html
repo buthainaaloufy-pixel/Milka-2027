@@ -98,6 +98,16 @@ p{margin:0}
 .petal{position:absolute;top:0;left:0;width:22px;transform:translate(-200px,-100px);will-change:transform}
 </style>
 <div class="petals" id="petals" aria-hidden="true"></div>
+<style>
+.sound{position:fixed;z-index:50;top:calc(env(safe-area-inset-top) + 14px);left:14px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,216,170,.6);background:rgba(63,49,40,.55);color:#fff8ee;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.sound svg{width:22px;height:22px}
+.sound .off{display:none}.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:block}
+@media(min-width:520px){.sound{left:calc(50% - 240px + 14px)}}
+</style>
+<button class="sound" id="soundBtn" type="button" aria-pressed="true" aria-label="الموسيقى" hidden>
+  <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+  <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+</button>
 
 <div class="app">
 <style>
@@ -291,6 +301,43 @@ function tick() {
 }
 tick(); setInterval(tick, 1000);
 
+/* sound: envelope effect + looping music (starts on the envelope tap, which phones require) */
+const music = new Audio(); music.loop = true; music.preload = "auto"; music.volume = 0.0;
+const sfx = new Audio(); sfx.preload = "auto"; sfx.volume = 0.85;
+if (A.music && A.music.startsWith("http")) music.src = A.music;
+if (A.sfx && A.sfx.startsWith("http")) sfx.src = A.sfx;
+let soundOn = true;
+try { soundOn = localStorage.getItem("milka-sound") !== "off"; } catch (e) {}
+const soundBtn = $("soundBtn");
+let fadeId = 0;
+function fadeTo(target, ms) {
+  const id = ++fadeId, start = music.volume, t0 = performance.now();
+  const step = (t) => {
+    if (id !== fadeId) return;
+    const k = Math.min(1, (t - t0) / ms);
+    music.volume = Math.max(0, Math.min(1, start + (target - start) * k));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function setSound(on) {
+  soundOn = on; soundBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  try { localStorage.setItem("milka-sound", on ? "on" : "off"); } catch (e) {}
+  if (!music.src) return;
+  if (on) { music.play().then(() => fadeTo(0.4, 1200)).catch(() => {}); } else { fadeId++; music.pause(); }
+}
+soundBtn.addEventListener("click", () => setSound(!soundOn));
+document.addEventListener("visibilitychange", () => {
+  if (!music.src || !soundOn || soundBtn.hidden) return;
+  if (document.hidden) music.pause(); else music.play().catch(() => {});
+});
+function startSound() {
+  soundBtn.hidden = false; soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  if (!soundOn) return;
+  if (sfx.src) { sfx.currentTime = 0; sfx.play().catch(() => {}); }
+  if (music.src) { music.volume = 0; music.play().then(() => setTimeout(() => fadeTo(0.4, 3500), 900)).catch(() => {}); }
+}
+
 /* envelope */
 const env = $("env");
 {
@@ -306,6 +353,7 @@ function finishOpen() {
   if (hasG) ScrollTrigger.refresh();
 }
 $("openBtn").addEventListener("click", () => {
+  startSound();
   const v = $("video");
   if (filmReady) { const p = v.play(); if (p && p.then) p.then(() => v.pause()).catch(() => {}); }
   if (!hasG || reduce) { finishOpen(); return; }
