@@ -250,6 +250,11 @@ p{margin:0}
 .pass img{width:100%;max-width:380px;border-radius:18px;box-shadow:0 24px 50px -20px rgba(0,0,0,.6)}
 .pass .tip{font-size:14px;opacity:.85}
 .pass .tip--alt{opacity:1;background:rgba(255,248,238,.1);border:1px solid rgba(226,198,140,.35);border-radius:12px;padding:10px 14px;line-height:1.7}
+.saved-toast{position:fixed;z-index:90;left:50%;top:calc(env(safe-area-inset-top) + 18px);transform:translate(-50%,-20px);opacity:0;display:flex;align-items:center;gap:10px;padding:14px 24px;border-radius:999px;background:linear-gradient(180deg,#f3dfa6,#d4ad62);color:#3f3128;font-weight:700;font-size:17px;box-shadow:0 14px 34px -10px rgba(0,0,0,.55);transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
+.saved-toast[hidden]{display:none!important}
+.saved-toast.show{opacity:1;transform:translate(-50%,0)}
+.saved-toast svg{width:24px;height:24px;flex:none}
+.save.done{background:#e7d3a3}
 .viewer{position:fixed;inset:0;z-index:80;background:rgba(28,20,14,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 18px)}
 .viewer[hidden]{display:none!important}
 .viewer img{max-width:100%;max-height:72vh;border-radius:16px;-webkit-touch-callout:default;user-select:auto}
@@ -283,6 +288,10 @@ p{margin:0}
     <p class="tip">احفظ البطاقة في صورك، وأبرز رمز QR عند مدخل القاعة.</p>
     <div class="row"><button class="save" id="saveBtn" type="button">حفظ البطاقة في الصور</button><button class="edit" id="editBtn" type="button">تعديل الرد</button></div>
     <p class="tip tip--alt" id="saveHint" hidden></p>
+  </div>
+  <div class="saved-toast" id="savedToast" role="status" aria-live="polite" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 12.5l3.2 3.2L17.2 8.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>تم حفظ الدعوة</span>
   </div>
   <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="بطاقة الدخول">
     <img id="viewerImg" alt="بطاقة الدخول">
@@ -578,18 +587,31 @@ function openViewer() {
 $("viewerClose").addEventListener("click", () => { $("viewer").hidden = true; $("saveBtn").focus(); });
 $("viewer").addEventListener("click", (e) => { if (e.target.id === "viewer") $("viewer").hidden = true; });
 $("passImg").addEventListener("click", () => cardUrl && openViewer());
+let toastTimer = 0;
+function showSaved() {
+  const t = $("savedToast"), b = $("saveBtn");
+  clearTimeout(toastTimer);
+  t.hidden = false; requestAnimationFrame(() => t.classList.add("show"));
+  b.textContent = "تم حفظ الدعوة ✓"; b.classList.add("done");
+  if (navigator.vibrate) navigator.vibrate(30);
+  toastTimer = setTimeout(() => {
+    t.classList.remove("show"); setTimeout(() => { t.hidden = true; }, 400);
+    b.textContent = "حفظ البطاقة في الصور"; b.classList.remove("done");
+  }, 3200);
+}
 $("saveBtn").addEventListener("click", async () => {
   if (!cardBlob) return;
   const file = new File([cardBlob], cardName, { type: "image/jpeg" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: "بطاقة دخول ملكة باسل و ريم" }); return; }
+    try { await navigator.share({ files: [file], title: "بطاقة دخول ملكة باسل و ريم" }); showSaved(); return; }
     catch (e) { if (e && e.name === "AbortError") return; }
   }
   const isiOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   if (!isiOS && !inApp) {
     const a = document.createElement("a"); a.href = cardUrl; a.download = cardName;
     document.body.appendChild(a); a.click(); a.remove();
-    $("saveHint").textContent = "تم تنزيل البطاقة. إن لم تظهر، اضغط على البطاقة لفتحها ثم احفظها.";
+    showSaved();
+    $("saveHint").textContent = "إن لم تجد البطاقة في التنزيلات، اضغط عليها لفتحها ثم احفظها.";
     $("saveHint").hidden = false; return;
   }
   openViewer();
