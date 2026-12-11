@@ -5,7 +5,7 @@ window.MILKA = {
   supabaseKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9sbXhkemlwZW50c2JmcWZnanBzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4ODk4ODQsImV4cCI6MjExMjQ2NTg4NH0.x5bEQA8JnnBUND8YAsvuymAisUkQZCUl9tzeTiK2hWg",
   // 8 January 2027, 20:00 Muscat time (UTC+4)
   eventTime: Date.UTC(2027, 0, 8, 16, 0, 0),
-  mapUrl: "https://q.me-qr.com/yi5ukeh3",
+  mapUrl: "https://maps.app.goo.gl/9WTEbaqnejUAs2iy9",
   assets: {
     backdrop: "https://d2ol7oe51mr4n9.cloudfront.net/user_3GGd1wDNJ7MgDAR9jL3fpWBGtB9/7dd9e248-f60a-4bc9-9059-9fd9ddba1f7c.jpg",
     envelope: "https://d2ol7oe51mr4n9.cloudfront.net/user_3GGd1wDNJ7MgDAR9jL3fpWBGtB9/d1eb8c69-ef18-48ee-ac7f-52d12e9eef9a.jpg",
