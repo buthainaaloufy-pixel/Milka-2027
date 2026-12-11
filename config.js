@@ -17,6 +17,7 @@ window.MILKA = {
     film: "https://d2ol7oe51mr4n9.cloudfront.net/user_3GGd1wDNJ7MgDAR9jL3fpWBGtB9/76214e75-b91c-460a-bc78-13f3a9f21828.mp4",
     music: "https://d2ol7oe51mr4n9.cloudfront.net/user_3GGd1wDNJ7MgDAR9jL3fpWBGtB9/0b227130-10d1-4fb0-a5db-3f7877cc0a09.mp3",
     sfx: "https://d2ol7oe51mr4n9.cloudfront.net/user_3GGd1wDNJ7MgDAR9jL3fpWBGtB9/e7810a68-6222-4314-bb29-2c67a489dd27.mp3",
+    card: "https://d2ol7oe51mr4n9.cloudfront.net/user_3GGd1wDNJ7MgDAR9jL3fpWBGtB9/051027ef-96c5-440d-b011-17d49715f824.webp",
     filmPoster: "https://d2ol7oe51mr4n9.cloudfront.net/user_3GGd1wDNJ7MgDAR9jL3fpWBGtB9/d8fc0ad5-4afd-431a-b182-247cc1efb7d2.jpg"
   }
 };
