@@ -303,6 +303,16 @@ const filmReady = A.film && A.film.startsWith("http");
 $("poster").src = filmReady ? A.filmPoster : A.backdrop;
 $("stage").style.backgroundImage = `url("${A.backdrop}")`;
 if (filmReady) $("video").src = A.film;
+/* the film must never play on its own: it only moves with the scroll.
+   A quick play/pause on the envelope tap "wakes" it on phones; anything that slips through is paused at once. */
+let filmPriming = false, filmScrub = 0;
+{
+  const fv = $("video");
+  const hold = () => { if (!fv.paused) fv.pause(); if (Math.abs(fv.currentTime - filmScrub) > 0.05) { try { fv.currentTime = filmScrub; } catch (e) {} } };
+  fv.addEventListener("playing", () => { filmPriming = false; hold(); });
+  fv.addEventListener("play", () => { if (!filmPriming) requestAnimationFrame(hold); });
+  fv.addEventListener("timeupdate", () => { if (!fv.paused && !filmPriming) hold(); });
+}
 
 /* countdown */
 function tick() {
@@ -387,7 +397,12 @@ function finishOpen() {
 $("openBtn").addEventListener("click", () => {
   startSound();
   const v = $("video");
-  if (filmReady) { const p = v.play(); if (p && p.then) p.then(() => v.pause()).catch(() => {}); }
+  if (filmReady) {
+    filmPriming = true; v.muted = true;
+    const p = v.play();
+    if (p && p.then) p.then(() => { filmPriming = false; v.pause(); try { v.currentTime = filmScrub; } catch (e) {} }).catch(() => { filmPriming = false; });
+    setTimeout(() => { filmPriming = false; if (!v.paused) { v.pause(); try { v.currentTime = filmScrub; } catch (e) {} } }, 400);
+  }
   if (!hasG || reduce) { finishOpen(); return; }
   const q = (s) => env.querySelector(s);
   q(".env__letter").style.visibility = "visible";
@@ -420,6 +435,8 @@ if (!hasG || reduce) {
   gsap.ticker.add(() => {
     if (!v.duration) return;
     shown += (target - shown) * 0.18;
+    filmScrub = shown;
+    if (!v.paused && !filmPriming) v.pause();
     if (Math.abs(v.currentTime - shown) > 0.03 && !v.seeking) v.currentTime = shown;
   });
   v.addEventListener("loadeddata", () => { $("poster").style.opacity = 0; });
