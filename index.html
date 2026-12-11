@@ -271,10 +271,11 @@ p{margin:0}
 </section>
 
 <style>
-.closing{position:relative;padding:64px 20px 0;text-align:center;background:var(--mocha-d);overflow:hidden}
+.closing{--gw:min(118vw,566px);position:relative;padding:64px 20px calc(var(--gw) * .5);min-height:62vh;text-align:center;background:var(--mocha-d)}
 .closing .l{font-size:19px;opacity:.9}
 .closing .n{font:700 clamp(48px,13vw,64px)/1.4 var(--fh)}
-.garland{display:block;aspect-ratio:1200/675;height:auto;width:118%;margin:10px -9% -1.6%;max-width:none}
+.garland{position:fixed;z-index:7;left:50%;bottom:-1.4vw;width:min(118vw,566px);max-width:none;aspect-ratio:1200/675;height:auto;transform:translate(-50%,100%);opacity:0;pointer-events:none;will-change:transform,opacity}
+.garland.on{transform:translate(-50%,0);opacity:1;transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .6s}
 </style>
 <section class="closing" aria-label="ختام">
   <p class="l">بحضوركم تكتمل فرحتنا</p>
@@ -312,6 +313,11 @@ function tick() {
   document.querySelectorAll(".count b").forEach((b) => { b.textContent = AR.format(v[b.dataset.u]); });
 }
 tick(); setInterval(tick, 1000);
+
+/* flowers pinned to the screen bottom once the closing section arrives (fallback without GSAP) */
+if (!hasG && "IntersectionObserver" in window) {
+  new IntersectionObserver((es) => es.forEach((e) => $("garland").classList.toggle("on", e.isIntersecting)), { rootMargin: "0px 0px -30% 0px" }).observe(document.querySelector(".closing"));
+}
 
 /* sound: envelope effect + looping music (starts on the envelope tap, which phones require) */
 const music = new Audio(); music.loop = true; music.preload = "auto"; music.volume = 0.0;
@@ -407,7 +413,7 @@ if (!hasG || reduce) {
   gsap.to(".chand", { rotation: 2.2, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
   gsap.from(".fact", { y: 50, stagger: 0.12, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: "#details", start: "top 75%" } });
   gsap.from(".count div", { y: 40, rotation: (i) => (i % 2 ? 6 : -6), stagger: 0.08, duration: 0.8, ease: "back.out(1.8)", scrollTrigger: { trigger: ".count", start: "top 90%" } });
-  gsap.fromTo("#garland", { yPercent: 25 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: ".closing", start: "top bottom", end: "bottom bottom", scrub: true, onLeave: () => gsap.set("#garland", { yPercent: 0 }) } });
+  ScrollTrigger.create({ trigger: ".closing", start: "top 70%", onEnter: () => $("garland").classList.add("on"), onLeaveBack: () => $("garland").classList.remove("on") });
 
   const box = $("petals");
   const rand = gsap.utils.random;
