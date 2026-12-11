@@ -249,6 +249,12 @@ p{margin:0}
 .pass{display:grid;gap:14px;justify-items:center}
 .pass img{width:100%;max-width:380px;border-radius:18px;box-shadow:0 24px 50px -20px rgba(0,0,0,.6)}
 .pass .tip{font-size:14px;opacity:.85}
+.pass .tip--alt{opacity:1;background:rgba(255,248,238,.1);border:1px solid rgba(226,198,140,.35);border-radius:12px;padding:10px 14px;line-height:1.7}
+.viewer{position:fixed;inset:0;z-index:80;background:rgba(28,20,14,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 18px)}
+.viewer[hidden]{display:none!important}
+.viewer img{max-width:100%;max-height:72vh;border-radius:16px;-webkit-touch-callout:default;user-select:auto}
+.viewer__tip{margin:0;color:#fff8ee;text-align:center;font-size:15px;line-height:1.7;max-width:320px}
+.viewer__close{min-height:46px;padding:0 30px;border-radius:999px;border:1px solid rgba(226,198,140,.6);background:transparent;color:#fff8ee;font:inherit;font-weight:700;cursor:pointer}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .save{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:var(--gold-l);color:var(--mocha-dd);font-weight:700;text-decoration:none;border:0;font-size:16px;cursor:pointer}
 .edit{min-height:44px;padding:0 20px;border-radius:12px;border:1px dashed var(--gold-l);background:none;color:var(--cream);font:15px var(--fb);cursor:pointer}
@@ -274,8 +280,14 @@ p{margin:0}
   </form>
   <div class="pass" id="pass" hidden>
     <img id="passImg" alt="بطاقة الدخول">
-    <p class="tip">احفظ البطاقة في صورك، وأبرز رمز QR عند مدخل القاعة. على الآيفون: اضغط مطولاً على البطاقة ثم «حفظ في الصور».</p>
-    <div class="row"><a class="save" id="saveBtn" download="بطاقة-دخول-ملكة-باسل-وريم.png">حفظ البطاقة</a><button class="edit" id="editBtn" type="button">تعديل الرد</button></div>
+    <p class="tip">احفظ البطاقة في صورك، وأبرز رمز QR عند مدخل القاعة.</p>
+    <div class="row"><button class="save" id="saveBtn" type="button">حفظ البطاقة في الصور</button><button class="edit" id="editBtn" type="button">تعديل الرد</button></div>
+    <p class="tip tip--alt" id="saveHint" hidden></p>
+  </div>
+  <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="بطاقة الدخول">
+    <img id="viewerImg" alt="بطاقة الدخول">
+    <p class="viewer__tip">اضغط مطولاً على البطاقة ثم اختر «حفظ في الصور» أو «إضافة إلى الصور»</p>
+    <button class="viewer__close" id="viewerClose" type="button">تم</button>
   </div>
   <div class="declined" id="declined" hidden>
     <p class="h">نقدّر اعتذاركم</p>
@@ -540,7 +552,8 @@ async function drawCard(p) {
   g.fillText("قاعة أجوان للمناسبات والمؤتمرات", W / 2, qy + qs + 175);
   g.font = "500 30px Tajawal"; g.fillStyle = "#fff8ee"; g.direction = "ltr";
   g.fillText("CODE " + p.code, W / 2, qy + qs + 240);
-  return cv.toDataURL("image/png");
+  const blob = await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.92));
+  return blob || await (await fetch(cv.toDataURL("image/jpeg", 0.92))).blob();
 }
 async function showPass(p) {
   form.hidden = true; $("declined").hidden = true;
@@ -549,9 +562,39 @@ async function showPass(p) {
     $("declined").hidden = false; return;
   }
   $("pass").hidden = false;
-  const url = await drawCard(p);
-  $("passImg").src = url; $("saveBtn").href = url;
+  cardBlob = await drawCard(p);
+  if (cardUrl) URL.revokeObjectURL(cardUrl);
+  cardUrl = URL.createObjectURL(cardBlob);
+  $("passImg").src = cardUrl; $("saveHint").hidden = true;
 }
+/* saving the entry card: the phone's share sheet first (iPhone: «حفظ الصورة», Android: save / Photos),
+   then a normal download, then a full-screen view to press and hold */
+let cardBlob = null, cardUrl = "";
+const cardName = "بطاقة-دخول-ملكة-باسل-وريم.jpg";
+const inApp = /FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|TikTok/i.test(navigator.userAgent);
+function openViewer() {
+  $("viewerImg").src = cardUrl; $("viewer").hidden = false; $("viewerClose").focus();
+}
+$("viewerClose").addEventListener("click", () => { $("viewer").hidden = true; $("saveBtn").focus(); });
+$("viewer").addEventListener("click", (e) => { if (e.target.id === "viewer") $("viewer").hidden = true; });
+$("passImg").addEventListener("click", () => cardUrl && openViewer());
+$("saveBtn").addEventListener("click", async () => {
+  if (!cardBlob) return;
+  const file = new File([cardBlob], cardName, { type: "image/jpeg" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "بطاقة دخول ملكة باسل و ريم" }); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  const isiOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!isiOS && !inApp) {
+    const a = document.createElement("a"); a.href = cardUrl; a.download = cardName;
+    document.body.appendChild(a); a.click(); a.remove();
+    $("saveHint").textContent = "تم تنزيل البطاقة. إن لم تظهر، اضغط على البطاقة لفتحها ثم احفظها.";
+    $("saveHint").hidden = false; return;
+  }
+  openViewer();
+  if (inApp) { $("saveHint").textContent = "إن لم يظهر خيار الحفظ، افتح الرابط في Safari أو Chrome ثم احفظ البطاقة."; $("saveHint").hidden = false; }
+});
 function editReply() { $("pass").hidden = true; $("declined").hidden = true; form.hidden = false; $("fName").focus(); }
 $("editBtn").addEventListener("click", editReply); $("editBtn2").addEventListener("click", editReply);
 
