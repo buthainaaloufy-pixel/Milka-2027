@@ -63,7 +63,7 @@ p{margin:0}
 .env__letter{background:#f4ecdf;box-shadow:0 18px 40px -16px rgba(40,25,15,.6);border-radius:3px;padding:22% 12% 16%;gap:0;overflow:hidden}
 .env__paper{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:-1;pointer-events:none}
 .env__letter>*:not(.env__paper){position:relative}
-.env__mono{position:absolute!important;left:50%;top:12.4%;transform:translate(-50%,-50%);margin:0;font:700 clamp(30px,8vw,40px)/1 "Aref Ruqaa",serif;letter-spacing:.02em;background:linear-gradient(180deg,#f3dfa6,#c9a25c 55%,#a8803f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px rgba(30,18,10,.5))}
+.env__mono{position:absolute!important;left:50%;top:12.4%;transform:translate(-50%,-50%);margin:0;font:700 clamp(30px,8vw,40px)/1 "Aref Ruqaa",serif;letter-spacing:.02em;background:linear-gradient(180deg,#f3dfa6,#c9a25c 55%,#a8803f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px rgba(30,18,10,.5));padding:.25em .35em;line-height:1.2}
 .env__letter .k{margin:0;font:400 clamp(13px,3.5vw,16px)/1.6 "Amiri",serif;color:#8a6a45;letter-spacing:.02em}
 .env__letter .n{margin:2px 0 0;font:400 clamp(32px,8.6vw,48px)/1.3 var(--fh);color:#4e3a2c;white-space:nowrap}
 .env__letter .d{margin:0;font:400 clamp(14px,3.8vw,17px)/1.6 "Amiri",serif;color:#5f4b3c;letter-spacing:.05em}
@@ -305,6 +305,11 @@ p{margin:0}
 const C = window.MILKA, A = C.assets;
 const $ = (id) => document.getElementById(id);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* always start at the top of the page: Safari otherwise restores the old scroll position
+   when the envelope unlocks scrolling, and the film would animate forward to catch up */
+try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
+window.scrollTo(0, 0);
+addEventListener("pageshow", (e) => { if (e.persisted && !document.getElementById("env")) return; window.scrollTo(0, 0); });
 const hasG = typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined";
 const AR = new Intl.NumberFormat("ar-EG");
 const STORE = "milka-br-rsvp-v1";
@@ -404,9 +409,11 @@ const env = $("env");
 }
 document.documentElement.style.overflow = "hidden";
 function finishOpen() {
+  window.scrollTo(0, 0);
   env.remove();
   document.documentElement.style.overflow = "";
-  if (hasG) ScrollTrigger.refresh();
+  window.scrollTo(0, 0);
+  if (hasG) { ScrollTrigger.refresh(); requestAnimationFrame(() => window.__filmSync && window.__filmSync()); }
 }
 $("openBtn").addEventListener("click", () => {
   startSound();
@@ -438,6 +445,7 @@ if (!hasG || reduce) {
   gsap.registerPlugin(ScrollTrigger);
   const v = $("video");
   let target = 0, shown = 0;
+  window.__filmSync = () => { shown = target; filmScrub = shown; };
   const tl = gsap.timeline({ scrollTrigger: { trigger: "#film", start: "top top", end: "bottom bottom", scrub: true,
     onUpdate: (st) => { if (v.duration) target = st.progress * (v.duration - 0.05); } } });
   tl.to(".panel--1", { autoAlpha: 0, y: -40, duration: 0.12 }, 0.2)
