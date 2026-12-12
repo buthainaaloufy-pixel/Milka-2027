@@ -26,11 +26,11 @@ input,button,select,textarea{font:inherit}
 .key{display:grid;gap:10px;max-width:360px;margin:30px auto}
 .key input,.in{padding:11px 12px;border-radius:12px;border:1px solid var(--gold);background:#fbf6ee;color:var(--dd);min-height:46px}
 .err{color:#ffd2c2;min-height:1.2em;margin:0}
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .stats div{background:rgba(63,49,40,.35);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
 .stats b{display:block;font-size:26px;line-height:1.2}
 .stats span{font-size:12px;opacity:.8}
-@media(max-width:560px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tabs{display:flex;gap:6px;margin-bottom:12px}
 .tabs button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--cream);cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--gold);color:var(--dd);font-weight:700}
@@ -82,15 +82,10 @@ dialog::backdrop{background:rgba(20,14,10,.6)}
 
   <section id="app" hidden>
     <div class="stats">
-      <div><b id="sInv">٠</b><span>عائلة مدعوة</span></div>
-      <div><b id="sWait">٠</b><span>لم يردوا</span></div>
+      <div><b id="sInv">٠</b><span>ردود</span></div>
       <div><b id="sP">٠</b><span>شخص سيحضر</span></div>
       <div><b id="sD">٠</b><span>اعتذروا</span></div>
       <div><b id="sIn">٠</b><span>وصلوا</span></div>
-    </div>
-    <div class="tabs" role="tablist">
-      <button role="tab" aria-selected="true" data-tab="listTab">القائمة</button>
-      <button role="tab" aria-selected="false" data-tab="addTab">إضافة مدعوين</button>
     </div>
 
     <div id="listTab">
@@ -101,29 +96,13 @@ dialog::backdrop{background:rgba(20,14,10,.6)}
       </div>
       <div class="chips" id="chips">
         <button aria-pressed="true" data-f="all">الكل</button>
-        <button aria-pressed="false" data-f="wait">لم يرد</button>
         <button aria-pressed="false" data-f="yes">مؤكد</button>
         <button aria-pressed="false" data-f="in">وصل</button>
         <button aria-pressed="false" data-f="no">اعتذر</button>
-        <button aria-pressed="false" data-f="walk">رد بدون دعوة</button>
       </div>
       <div class="list" id="list"></div>
     </div>
 
-    <div id="addTab" hidden>
-      <div class="add">
-        <p class="hint">أضف عائلة واحدة:</p>
-        <div class="row3">
-          <input class="in" id="aName" placeholder="الاسم (مثال: عائلة سالم العوفي)">
-          <input class="in" id="aPhone" placeholder="الهاتف 968XXXXXXXX" dir="ltr" inputmode="tel">
-          <input class="in" id="aSeats" type="number" min="1" max="20" value="2" aria-label="عدد المقاعد">
-          <button class="btn" id="addOne">إضافة</button>
-        </div>
-        <p class="hint">أو الصق قائمة كاملة، كل عائلة في سطر: <b>الاسم، الهاتف، عدد المقاعد</b> (يمكن نسخها من Excel مباشرة).</p>
-        <textarea id="bulk" placeholder="عائلة سالم العوفي، 96891234567، 4&#10;مريم الريامي، 96899887766، 2"></textarea>
-        <div class="foot"><button class="btn" id="addBulk">إضافة القائمة</button><p class="err" id="addMsg"></p></div>
-      </div>
-    </div>
   </section>
 </main>
 
@@ -164,8 +143,7 @@ function render() {
   const all = rows();
   const reps = all.map((x) => x.r).filter(Boolean);
   const yes = reps.filter((r) => r.attending);
-  $("sInv").textContent = AR.format(data.invitees.length);
-  $("sWait").textContent = AR.format(data.invitees.filter((i) => !i.rsvp).length);
+  $("sInv").textContent = AR.format(reps.length);
   $("sP").textContent = AR.format(yes.reduce((s, r) => s + r.guests, 0));
   $("sD").textContent = AR.format(reps.length - yes.length);
   $("sIn").textContent = AR.format(yes.reduce((s, r) => s + (r.arrived || 0), 0));
@@ -182,7 +160,6 @@ function render() {
     const left = el("div");
     left.append(el("div", "nm", x.name));
     const meta = [];
-    if (x.inv) meta.push("مدعو: " + AR.format(x.inv.seats));
     if (x.r && x.r.attending) meta.push("سيحضر " + AR.format(x.r.guests));
     if (x.r && x.r.name !== x.name) meta.push("ردّ باسم: " + x.r.name);
     if (x.phone) meta.push(x.phone);
@@ -190,18 +167,9 @@ function render() {
     if (x.r && x.r.message) left.append(el("div", "msg", "«" + x.r.message + "»"));
     const tags = el("div");
     tags.append(el("span", "tag " + cls, label));
-    if (x.kind === "walk") { tags.append(" "); tags.append(el("span", "tag t-walk", "بدون دعوة")); }
     top.append(left, tags);
     card.append(top);
     const acts = el("div", "acts");
-    if (x.inv) {
-      const msg = "السلام عليكم ورحمة الله وبركاته\nيسعدنا دعوتكم لحضور ملكة باسل وريم\nيوم الجمعة ٨ يناير ٢٠٢٧ الساعة الثامنة مساءً، قاعة أجوان للمناسبات والمؤتمرات.\nنرجو تأكيد الحضور من دعوتكم الخاصة:\n" + inviteLink(x.inv.token);
-      const wa = el("a", "wa", x.r ? "إرسال الدعوة مجدداً" : "واتساب");
-      wa.href = "https://wa.me/" + digits(x.phone) + "?text=" + encodeURIComponent(msg); wa.target = "_blank"; wa.rel = "noopener";
-      const copy = el("button", "", "نسخ الرابط");
-      copy.onclick = async () => { try { await navigator.clipboard.writeText(inviteLink(x.inv.token)); copy.textContent = "تم النسخ"; } catch (e) { prompt("انسخ الرابط:", inviteLink(x.inv.token)); } };
-      acts.append(wa, copy);
-    }
     if (x.r && x.r.attending) {
       const qb = el("button", "", "البطاقة"); qb.onclick = () => showCard(x); acts.append(qb);
       const ib = el("button", "", "تسجيل دخول"); ib.onclick = () => editArrival(x.r); acts.append(ib);
@@ -211,7 +179,7 @@ function render() {
     card.append(acts);
     list.append(card);
   }
-  if (!shown) list.append(el("div", "empty", data.invitees.length || data.walkins.length ? "لا توجد نتائج" : "لا يوجد مدعوون بعد. أضف القائمة من «إضافة مدعوين»."));
+  if (!shown) list.append(el("div", "empty", all.length ? "لا توجد نتائج" : "لا توجد ردود بعد."));
 }
 function openDlg(build) { const f = $("dlgBody"); f.textContent = ""; build(f); $("dlg").showModal(); }
 function field(f, label, input) { const l = el("label"); l.append(label, input); f.append(l); return input; }
@@ -274,7 +242,7 @@ function showCard(x) {
   });
 }
 async function delItem(x) {
-  const what = x.inv ? "حذف " + x.name + " من قائمة المدعوين" + (x.r ? " (يبقى ردّه في القائمة كرد بدون دعوة)" : "") : "حذف رد " + x.name + "؟ ستتوقف بطاقة دخوله عن العمل.";
+  const what = "حذف رد " + x.name + "؟ ستتوقف بطاقة دخوله عن العمل.";
   if (!confirm(what + "؟")) return;
   if (x.inv) await act("delete_invitee", { id: x.inv.id }); else await act("delete_rsvp", { code: x.r.code });
 }
@@ -304,20 +272,8 @@ async function load() {
 $("open").onclick = () => { key = $("key").value.trim(); load(); };
 $("key").addEventListener("keydown", (e) => { if (e.key === "Enter") { key = $("key").value.trim(); load(); } });
 $("q").addEventListener("input", render);
-document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
-  document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
-  $("listTab").hidden = b.dataset.tab !== "listTab"; $("addTab").hidden = b.dataset.tab !== "addTab";
-});
+
 $("chips").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; filter = b.dataset.f; $("chips").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); render(); };
-$("addOne").onclick = async () => {
-  const name = $("aName").value.trim(); if (!name) { $("addMsg").textContent = "اكتب الاسم"; return; }
-  try { const r = await act("add_invitees", { rows: [{ name, phone: $("aPhone").value.trim(), seats: Number($("aSeats").value) || 1 }] }); $("addMsg").textContent = "تمت إضافة " + AR.format(r.added); $("aName").value = ""; $("aPhone").value = ""; } catch (e) { $("addMsg").textContent = "تعذّرت الإضافة"; }
-};
-$("addBulk").onclick = async () => {
-  const list = parseBulk($("bulk").value); if (!list.length) { $("addMsg").textContent = "القائمة فارغة"; return; }
-  if (!confirm("إضافة " + list.length + " عائلة إلى القائمة؟")) return;
-  try { const r = await act("add_invitees", { rows: list }); $("addMsg").textContent = "تمت إضافة " + AR.format(r.added) + " عائلة"; $("bulk").value = ""; } catch (e) { $("addMsg").textContent = "تعذّرت الإضافة"; }
-};
 $("auto").onchange = () => { clearInterval(timer); if ($("auto").checked) timer = setInterval(() => act("list").catch(() => {}), 15000); };
 function loadExcelJS() {
   if (window.ExcelJS) return Promise.resolve();
@@ -326,11 +282,11 @@ function loadExcelJS() {
 }
 function exportCSV() {
   const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-  const lines = [["الاسم", "الهاتف", "المقاعد", "الحالة", "سيحضر", "دخل", "وقت الوصول", "التهنئة", "رابط الدعوة", "الرمز"].map(esc).join(",")];
+  const lines = [["الاسم", "الهاتف", "الحالة", "سيحضر", "دخل", "وقت الوصول", "التهنئة", "الرمز"].map(esc).join(",")];
   for (const x of rows()) {
     const r = x.r;
-    lines.push([x.name, x.phone, x.inv ? x.inv.seats : "", statusOf(r)[1], r && r.attending ? r.guests : 0, r ? r.arrived || 0 : 0,
-      r && r.checked_in_at ? time(r.checked_in_at) : "", r ? r.message : "", x.inv ? inviteLink(x.inv.token) : "", r ? r.code : ""].map(esc).join(","));
+    lines.push([x.name, x.phone, statusOf(r)[1], r && r.attending ? r.guests : 0, r ? r.arrived || 0 : 0,
+      r && r.checked_in_at ? time(r.checked_in_at) : "", r ? r.message : "", r ? r.code : ""].map(esc).join(","));
   }
   const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
   const a = el("a"); a.href = URL.createObjectURL(blob); a.download = "ضيوف-ملكة-باسل-وريم.csv"; a.click();
@@ -359,8 +315,8 @@ async function exportXLSX() {
     properties: { defaultRowHeight: 22 }
   });
   const cols = [
-    { h: "#", w: 5 }, { h: "الاسم", w: 26 }, { h: "الهاتف", w: 16 }, { h: "المقاعد", w: 9 }, { h: "الحالة", w: 18 },
-    { h: "سيحضر", w: 9 }, { h: "دخل", w: 8 }, { h: "وقت الوصول", w: 13 }, { h: "التهنئة", w: 38 }, { h: "رابط الدعوة", w: 16 }, { h: "الرمز", w: 14 }
+    { h: "#", w: 5 }, { h: "الاسم", w: 26 }, { h: "الهاتف", w: 16 }, { h: "الحالة", w: 18 },
+    { h: "سيحضر", w: 9 }, { h: "دخل", w: 8 }, { h: "وقت الوصول", w: 13 }, { h: "التهنئة", w: 40 }, { h: "الرمز", w: 14 }
   ];
   ws.columns = cols.map((c) => ({ width: c.w }));
   const last = String.fromCharCode(64 + cols.length);
@@ -373,7 +329,7 @@ async function exportXLSX() {
   };
   band(1, "ملكة باسل و ريم", { size: 24, bold: true, color: C.goldL, bg: C.mocha, h: 46 });
   band(2, "قائمة الضيوف  ·  الجمعة ٨ يناير ٢٠٢٧  ·  ٨ مساءً  ·  قاعة أجوان للمناسبات والمؤتمرات", { size: 12, color: "FFFFF8EE", bg: C.mochaL, h: 26 });
-  band(3, `العائلات المدعوة ${AR.format(stats.fam)}   ✦   الحضور المؤكد ${AR.format(stats.yes)}   ✦   وصلوا ${AR.format(stats.inn)}   ✦   اعتذروا ${AR.format(stats.no)}   ✦   لم يردوا ${AR.format(stats.wait)}      |      صُدّر ${new Date().toLocaleString("ar-OM", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Muscat" })}`, { size: 11, bold: true, color: C.mocha, bg: C.cream2, h: 26 });
+  band(3, `الردود ${AR.format(reps.length)}   ✦   الحضور المؤكد ${AR.format(stats.yes)}   ✦   وصلوا ${AR.format(stats.inn)}   ✦   اعتذروا ${AR.format(stats.no)}      |      صُدّر ${new Date().toLocaleString("ar-OM", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Muscat" })}`, { size: 11, bold: true, color: C.mocha, bg: C.cream2, h: 26 });
   band(4, "", { size: 4, color: C.gold, bg: C.gold, h: 4 });
   const hr = ws.getRow(5); hr.height = 28;
   cols.forEach((c, i) => {
@@ -390,30 +346,27 @@ async function exportXLSX() {
   list.forEach((x, i) => {
     const r = x.r, st = statusOf(r);
     const row = ws.addRow([
-      i + 1, x.name || "", x.phone || "", x.inv ? x.inv.seats : "", st[1],
+      i + 1, x.name || "", x.phone || "", st[1],
       r && r.attending ? r.guests : 0, r ? r.arrived || 0 : 0,
-      r && r.checked_in_at ? time(r.checked_in_at) : "", r && r.message ? r.message : "",
-      x.inv ? { text: "فتح الرابط", hyperlink: inviteLink(x.inv.token) } : "", r ? r.code : ""
+      r && r.checked_in_at ? time(r.checked_in_at) : "", r && r.message ? r.message : "", r ? r.code : ""
     ]);
     const bg = i % 2 ? C.cream2 : C.cream;
     row.height = r && r.message && r.message.length > 40 ? 34 : 22;
     row.eachCell({ includeEmpty: true }, (cell, n) => {
       cell.fill = fill(bg); cell.border = box;
       cell.font = { name: F, size: 11, color: { argb: C.mochaD } };
-      cell.alignment = { vertical: "middle", horizontal: [1, 4, 6, 7, 8, 11].includes(n) ? "center" : "right", readingOrder: "rtl", wrapText: n === 9 };
+      cell.alignment = { vertical: "middle", horizontal: [1, 4, 5, 6, 7, 9].includes(n) ? "center" : "right", readingOrder: "rtl", wrapText: n === 8 };
     });
     row.getCell(1).font = { name: F, size: 10, color: { argb: C.mochaL } };
     row.getCell(2).font = { name: F, size: 11, bold: true, color: { argb: C.mocha } };
     const t = tone[st[0]];
-    const sc = row.getCell(5); sc.fill = fill(t.bg); sc.font = { name: F, size: 11, bold: true, color: { argb: t.fg } }; sc.alignment = { horizontal: "center", vertical: "middle", readingOrder: "rtl" };
-    if (x.kind === "walk") row.getCell(2).note = "ردّ من الرابط العام (غير مسجّل في القائمة)";
-    if (x.inv) row.getCell(10).font = { name: F, size: 10, underline: true, color: { argb: "FF8A5A2B" } };
-    row.getCell(11).font = { name: "Consolas", size: 10, color: { argb: C.mochaL } };
+    const sc = row.getCell(4); sc.fill = fill(t.bg); sc.font = { name: F, size: 11, bold: true, color: { argb: t.fg } }; sc.alignment = { horizontal: "center", vertical: "middle", readingOrder: "rtl" };
+    row.getCell(9).font = { name: "Consolas", size: 10, color: { argb: C.mochaL } };
     row.getCell(3).numFmt = "@";
   });
   const first = 6, lastRow = 5 + list.length;
-  const tr = ws.addRow(["", "المجموع", "", list.length ? { formula: `SUM(D${first}:D${lastRow})` } : 0, "",
-    list.length ? { formula: `SUM(F${first}:F${lastRow})` } : 0, list.length ? { formula: `SUM(G${first}:G${lastRow})` } : 0, "", "", "", ""]);
+  const tr = ws.addRow(["", "المجموع", "", "",
+    list.length ? { formula: `SUM(E${first}:E${lastRow})` } : 0, list.length ? { formula: `SUM(F${first}:F${lastRow})` } : 0, "", "", ""]);
   tr.height = 28;
   tr.eachCell({ includeEmpty: true }, (cell, n) => {
     cell.fill = fill(C.mocha); cell.font = { name: F, size: 12, bold: true, color: { argb: C.goldL } };

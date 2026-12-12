@@ -4,24 +4,23 @@ Static site, no build step: `index.html` (invite), `scan.html` (door scanner),
 `guests.html` (family guest list), `config.js` (settings). Artwork and film are
 on Higgsfield's CDN; replies and check-ins are in Supabase.
 
-## Updating GitHub
-Upload all four HTML/JS files to your repository (Add file → Upload files →
-Commit). Pages updates in 1 to 2 minutes.
+## Updating the site
+Upload the changed files to the GitHub repository (Add file → Upload files →
+Commit). Netlify publishes reembaselinvite.com within a minute or two.
+
+## Invite link
+Everyone gets the same link: https://reembaselinvite.com/ (Arabic by default;
+the EN button switches to English, or send https://reembaselinvite.com/?lang=en).
+Up to 5 guests per reply.
 
 ## Family page: guests.html (family code)
-1. **إضافة مدعوين**: add families one by one, or paste a whole list, one family
-   per line: `الاسم، الهاتف، عدد المقاعد` (you can paste straight from Excel).
-2. **القائمة**: each family has a **واتساب** button that opens WhatsApp with a
-   ready message and their personal link (`index.html?i=...`). Their link shows
-   «دعوة خاصة بـ ...», fills in the name, and limits the number of guests to
-   their seats. Opening the same link on any phone shows their entry card again,
-   so a lost card is fixed by resending the link.
-3. Per family: **البطاقة** (QR), **تسجيل دخول** (manual check-in for someone
-   whose phone died), **تعديل** (seats, reply, guest count), **حذف**.
-4. Filters: لم يرد / مؤكد / وصل / اعتذر / رد بدون دعوة. Replies through the
-   general link (no personal link) appear as «رد بدون دعوة».
-5. **تحديث تلقائي** refreshes every 15 seconds on the night. **تحميل Excel**
-   exports everything including each family's personal link.
+1. One list of everyone who replied, with counts: replies, people attending,
+   declined, arrived.
+2. Per reply: **البطاقة** (QR), **تسجيل دخول** (manual check-in for someone
+   whose phone died), **تعديل** (reply, guest count), **حذف**.
+3. Filters: مؤكد / وصل / اعتذر. Search by name or phone.
+4. **تحديث تلقائي** refreshes every 15 seconds on the night. **تحميل Excel**
+   exports the full list.
 
 ## Door scanner: scan.html (staff code)
 - Open in Safari or Chrome, not inside WhatsApp (the camera may be blocked
