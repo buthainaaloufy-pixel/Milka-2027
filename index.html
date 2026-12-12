@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ملكة باسل و ريم">
 <meta property="og:title" content="دعوة ملكة باسل و ريم">
-<meta property="og:description" content="نتشرّف بدعوتكم لحضور ملكة باسل و ريم · الجمعة ٨ يناير ٢٠٢٧ · مسقط">
+<meta property="og:description" content="نتشرّف بدعوتكم لحضور ملكة باسل و ريم · You are invited to the Milka of Basel &amp; Reem · 8 January 2027, Muscat">
 <meta property="og:url" content="https://reembaselinvite.com/">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:image" content="https://d2ol7oe51mr4n9.cloudfront.net/user_3GGd1wDNJ7MgDAR9jL3fpWBGtB9/60a27bca-aa0a-46c4-b6aa-3722532f9b8a.jpg">
@@ -26,7 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <style>
 /* Palette from the bride's video: mocha velvet, champagne gold, cream, burnt-orange roses. */
@@ -70,6 +70,10 @@ p{margin:0}
 .env__rule{display:flex;align-items:center;gap:8px;width:78%;margin:8px auto;color:#b8924f}
 .env__rule::before,.env__rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#c9a25c 40%,#c9a25c 60%,transparent)}
 .env__rule svg{width:22px;height:11px;flex:none}
+html[lang=en] .env__letter .n{font:italic 600 clamp(32px,8.6vw,46px)/1.3 "Cormorant Garamond",serif}
+html[lang=en] .env__letter .d{font:italic 500 clamp(15px,4vw,18px)/1.6 "Cormorant Garamond",serif;letter-spacing:.04em}
+html[lang=en] .env__names .n{font:italic 600 clamp(44px,12vw,68px)/1.15 "Cormorant Garamond",serif}
+html[lang=en] .env__names .s{font:italic 500 18px/1.4 "Cormorant Garamond",serif}
 .env__body{position:absolute;inset:0;z-index:3;pointer-events:none}
 .env__pocket{position:absolute;inset:0;width:100%;height:100%;clip-path:polygon(0 57.4%,50% 81%,100% 57.8%,100% 100%,0 100%);filter:drop-shadow(0 -6px 10px rgba(40,25,15,.25))}
 .env__flap{position:absolute;inset:0;z-index:4;transform-origin:50% 0;transform-style:preserve-3d;pointer-events:none}
@@ -95,19 +99,19 @@ p{margin:0}
       <div class="env__letter">
         <img class="env__paper" data-src="card" alt="">
         <p class="env__mono" aria-hidden="true">ب ر</p>
-        <p class="k">بسم الله الرحمن الرحيم</p>
+        <p class="k" lang="ar">بسم الله الرحمن الرحيم</p>
         <span class="env__rule" aria-hidden="true"><svg viewBox="0 0 24 12" fill="currentColor"><path d="M12 0l3 6-3 6-3-6z"/><circle cx="4" cy="6" r="1.4"/><circle cx="20" cy="6" r="1.4"/></svg></span>
-        <p class="n">باسل و ريم</p>
+        <p class="n" data-i="names">باسل و ريم</p>
         <span class="env__rule" aria-hidden="true"><svg viewBox="0 0 24 12" fill="currentColor"><path d="M12 0l3 6-3 6-3-6z"/><circle cx="4" cy="6" r="1.4"/><circle cx="20" cy="6" r="1.4"/></svg></span>
-        <p class="d">الجمعة ٨ . ١ . ٢٠٢٧</p>
+        <p class="d" data-i="cardDate">الجمعة ٨ . ١ . ٢٠٢٧</p>
       </div>
       <div class="env__body"><img class="env__pocket" data-src="envelope" alt=""></div>
       <div class="env__flap">
         <div class="env__face">
           <img data-src="envelope" alt="">
           <div class="env__names">
-            <p class="s">دعوة لحضور ملكة</p>
-            <p class="n gold">باسل و ريم</p>
+            <p class="s" data-i="flapInvite">دعوة لحضور ملكة</p>
+            <p class="n gold" data-i="names">باسل و ريم</p>
             <p class="d">8 . 1 . 2027</p>
           </div>
         </div>
@@ -115,7 +119,7 @@ p{margin:0}
       </div>
       <img class="env__seal" data-src="seal" alt="">
     </div>
-    <button class="env__open" id="openBtn" type="button" aria-label="افتح الدعوة"><span class="env__hint">المس الختم لفتح الدعوة</span></button>
+    <button class="env__open" id="openBtn" type="button" aria-label="افتح الدعوة" data-ia="openAria"><span class="env__hint" data-i="openHint">المس الختم لفتح الدعوة</span></button>
   </div>
 </div>
 
@@ -125,12 +129,19 @@ p{margin:0}
 </style>
 <div class="petals" id="petals" aria-hidden="true"></div>
 <style>
+.lang{position:fixed;z-index:70;top:calc(env(safe-area-inset-top) + 14px);right:14px;min-width:58px;height:42px;padding:0 14px;border-radius:999px;border:1px solid rgba(236,216,170,.6);background:rgba(63,49,40,.6);color:#fff8ee;font:600 15px/1 var(--fb);letter-spacing:.04em;cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.lang:focus-visible{outline:2px solid #ecd8aa;outline-offset:2px}
+@media(min-width:520px){.lang{right:calc(50% - 240px + 14px)}}
+@media(min-width:700px){.lang{right:calc(50% - 26.5dvh + 14px)}}
+</style>
+<button class="lang" id="langBtn" type="button" lang="en" aria-label="English">EN</button>
+<style>
 .sound{position:fixed;z-index:50;top:calc(env(safe-area-inset-top) + 14px);left:14px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,216,170,.6);background:rgba(63,49,40,.55);color:#fff8ee;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .sound svg{width:22px;height:22px}
 .sound .off{display:none}.sound[aria-pressed=false] .on{display:none}.sound[aria-pressed=false] .off{display:block}
 @media(min-width:520px){.sound{left:calc(50% - 240px + 14px)}}
 </style>
-<button class="sound" id="soundBtn" type="button" aria-pressed="true" aria-label="الموسيقى" hidden>
+<button class="sound" id="soundBtn" type="button" aria-pressed="true" aria-label="الموسيقى" data-ia="music" hidden>
   <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
   <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
 </button>
@@ -159,26 +170,29 @@ p{margin:0}
 .film--static{height:auto}.film--static .film__stage{position:relative;height:auto;padding:80px 0 40px}
 .film--static .panel{position:relative;opacity:1;top:auto;left:auto;right:auto;margin:0 8% 48px}
 .film--static video,.film--static .cue{display:none}
+html[lang=en] .panel .l,html[lang=en] .panel .m{font:italic 500 clamp(22px,6vw,28px)/1.6 "Cormorant Garamond",serif}
+html[lang=en] .panel .h{font:italic 500 clamp(30px,8vw,40px)/1.4 "Cormorant Garamond",serif}
+html[lang=en] .panel .big{font:italic 600 clamp(58px,16vw,96px)/1.1 "Cormorant Garamond",serif}
 </style>
-<section class="film" id="film" aria-label="الدعوة">
+<section class="film" id="film" aria-label="الدعوة" data-ia="filmAria">
   <div class="film__stage" id="stage">
     <img class="film__poster" id="poster" alt="">
     <video id="video" muted playsinline preload="auto" disablepictureinpicture></video>
     <div class="film__shade"></div>
     <div class="panel panel--1">
-      <p class="l">عندما تزداد ليالينا بالأفراح يحلو المقام</p>
-      <p class="l">بوجودكم معنا وتشريفكم لنا</p>
+      <p class="l" data-i="p1a">عندما تزداد ليالينا بالأفراح يحلو المقام</p>
+      <p class="l" data-i="p1b">بوجودكم معنا وتشريفكم لنا</p>
     </div>
     <div class="panel panel--2">
-      <p class="h">بكل ود وحب</p>
-      <p class="m">نتشرّف بدعوتكم لحضور ملكة</p>
+      <p class="h" data-i="p2a">بكل ود وحب</p>
+      <p class="m" data-i="p2b">نتشرّف بدعوتكم لحضور ملكة</p>
     </div>
     <div class="panel panel--3">
-      <p class="big gold">باسل</p>
-      <p class="big gold">ريم</p>
-      <p class="lat">BASEL | REEM</p>
+      <p class="big gold" data-i="groom">باسل</p>
+      <p class="big gold" data-i="bride">ريم</p>
+      <p class="lat" data-i="lat">BASEL | REEM</p>
     </div>
-    <p class="cue" id="cue">مرّر للأسفل</p>
+    <p class="cue" id="cue" data-i="cue">مرّر للأسفل</p>
   </div>
 </section>
 
@@ -200,31 +214,33 @@ p{margin:0}
 .badges{display:grid;gap:10px}
 .badges p{font-size:17px}
 .badges .personal{font:700 26px/1.4 var(--fh);color:#fffaf2}
+html[lang=en] .badges .personal{font:italic 600 30px/1.3 "Cormorant Garamond",serif}
+html[lang=en] .will{font:italic 500 24px/1.4 "Cormorant Garamond",serif}
 </style>
 <section class="sec" id="details" aria-labelledby="dt">
   <img class="chand" data-src="chandelier" alt="" aria-hidden="true">
-  <h2 id="dt" class="will">وذلك بمشيئة الله تعالى</h2>
+  <h2 id="dt" class="will" data-i="will">وذلك بمشيئة الله تعالى</h2>
   <div class="fact">
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm12 7H5v10h14zM7 11h3v3H7z"/></svg>
-    <p class="t">يوم الجمعة</p><p class="s">٨ . ١ . ٢٠٢٧</p>
+    <p class="t" data-i="day">يوم الجمعة</p><p class="s" data-i="date">٨ . ١ . ٢٠٢٧</p>
   </div>
   <div class="fact">
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7m0 4.5A2.5 2.5 0 1 0 12 11.5 2.5 2.5 0 0 0 12 6.5"/></svg>
-    <p class="t">قاعة أجوان</p><p class="s">للمناسبات والمؤتمرات</p>
-    <a class="maplink" id="maplink" target="_blank" rel="noopener">موقع القاعة على الخريطة</a>
+    <p class="t" data-i="hall">قاعة أجوان</p><p class="s" data-i="hallSub">للمناسبات والمؤتمرات</p>
+    <a class="maplink" id="maplink" target="_blank" rel="noopener" data-i="map">موقع القاعة على الخريطة</a>
   </div>
   <div class="fact">
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m1 5h-2v6l5 3 1-1.7-4-2.3z"/></svg>
-    <p class="t">الساعة الثامنة مساءً</p>
+    <p class="t" data-i="time">الساعة الثامنة مساءً</p>
   </div>
-  <div class="count" role="timer" aria-label="العد التنازلي">
-    <div><b data-u="d">٠</b><span>يوم</span></div><div><b data-u="h">٠</b><span>ساعة</span></div><div><b data-u="m">٠</b><span>دقيقة</span></div><div><b data-u="s">٠</b><span>ثانية</span></div>
+  <div class="count" role="timer" aria-label="العد التنازلي" data-ia="countAria">
+    <div><b data-u="d">٠</b><span data-i="cd">يوم</span></div><div><b data-u="h">٠</b><span data-i="ch">ساعة</span></div><div><b data-u="m">٠</b><span data-i="cm">دقيقة</span></div><div><b data-u="s">٠</b><span data-i="cs">ثانية</span></div>
   </div>
-  <p class="note">حتى موعد الحفل بتوقيت مسقط</p>
+  <p class="note" data-i="countNote">حتى موعد الحفل بتوقيت مسقط</p>
   <svg class="rule" viewBox="0 0 120 14" aria-hidden="true"><path d="M0 7h46M74 7h46" stroke="currentColor"/><path d="M60 1l6 6-6 6-6-6z" fill="currentColor"/></svg>
   <div class="badges">
-    <p class="personal">الدعوة شخصية</p>
-    <p>سيتوفر ركن لاستقبال هدايا العروس</p>
+    <p class="personal" data-i="personal">الدعوة شخصية</p>
+    <p data-i="gifts">سيتوفر ركن لاستقبال هدايا العروس</p>
   </div>
 </section>
 
@@ -265,43 +281,45 @@ p{margin:0}
 .edit{min-height:44px;padding:0 20px;border-radius:12px;border:1px dashed var(--gold-l);background:none;color:var(--cream);font:15px var(--fb);cursor:pointer}
 .declined{padding:24px;border:1px solid rgba(236,216,170,.4);border-radius:20px}
 .declined .h{font:700 32px/1.4 var(--fh)}
+html[lang=en] .form{text-align:left}
+html[lang=en] .declined .h{font:italic 600 34px/1.3 "Cormorant Garamond",serif}
 </style>
 <section class="sec rsvp" id="rsvp" aria-labelledby="rt">
   <h2 id="rt" lang="en" dir="ltr">RSVP</h2>
-  <p class="sub">نرجو تأكيد الحضور قبل ٣٠ ديسمبر ٢٠٢٦، وستصلك بطاقة دخول شخصية برمز QR تُبرز عند الوصول</p>
+  <p class="sub" data-i="rsvpSub">نرجو تأكيد الحضور قبل ٣٠ ديسمبر ٢٠٢٦، وستصلك بطاقة دخول شخصية برمز QR تُبرز عند الوصول</p>
   <form class="form" id="form" novalidate>
     <p class="invfor" id="invFor" hidden></p>
-    <label class="field"><span>الاسم الكريم</span><input id="fName" maxlength="60" autocomplete="name" required></label>
-    <label class="field"><span>رقم الهاتف (اختياري)</span><input id="fPhone" maxlength="20" inputmode="tel" autocomplete="tel" dir="ltr"></label>
-    <fieldset class="choice"><legend>هل ستشاركوننا الفرحة؟</legend>
-      <label><input type="radio" name="att" value="yes" checked>سأحضر بكل سرور</label>
-      <label><input type="radio" name="att" value="no">أعتذر عن الحضور</label>
+    <label class="field"><span data-i="fName">الاسم الكريم</span><input id="fName" maxlength="60" autocomplete="name" required></label>
+    <label class="field"><span data-i="fPhone">رقم الهاتف (اختياري)</span><input id="fPhone" maxlength="20" inputmode="tel" autocomplete="tel" dir="ltr"></label>
+    <fieldset class="choice"><legend data-i="fAtt">هل ستشاركوننا الفرحة؟</legend>
+      <label><input type="radio" name="att" value="yes" checked><span data-i="yes">سأحضر بكل سرور</span></label>
+      <label><input type="radio" name="att" value="no"><span data-i="no">أعتذر عن الحضور</span></label>
     </fieldset>
-    <label class="field" id="cntWrap"><span>عدد الحضور بمن فيهم أنت</span>
+    <label class="field" id="cntWrap"><span data-i="fCount">عدد الحضور بمن فيهم أنت</span>
       <select id="fCount"><option value="1">١</option><option value="2">٢</option><option value="3">٣</option><option value="4">٤</option><option value="5">٥</option></select></label>
-    <label class="field"><span>كلمة تهنئة للعروسين (اختياري)</span><textarea id="fMsg" rows="3" maxlength="240"></textarea></label>
+    <label class="field"><span data-i="fMsg">كلمة تهنئة للعروسين (اختياري)</span><textarea id="fMsg" rows="3" maxlength="240"></textarea></label>
     <p class="err" id="err" role="alert"></p>
-    <button class="send" id="send" type="submit">تأكيد الرد</button>
+    <button class="send" id="send" type="submit" data-i="send">تأكيد الرد</button>
   </form>
   <div class="pass" id="pass" hidden>
-    <img id="passImg" alt="بطاقة الدخول">
-    <p class="tip">احفظ البطاقة في صورك، وأبرز رمز QR عند مدخل القاعة.</p>
-    <div class="row"><button class="save" id="saveBtn" type="button">حفظ البطاقة في الصور</button><button class="edit" id="editBtn" type="button">تعديل الرد</button></div>
+    <img id="passImg" alt="بطاقة الدخول" data-ialt="cardAlt">
+    <p class="tip" data-i="passTip">احفظ البطاقة في صورك، وأبرز رمز QR عند مدخل القاعة.</p>
+    <div class="row"><button class="save" id="saveBtn" type="button" data-i="save">حفظ البطاقة في الصور</button><button class="edit" id="editBtn" type="button" data-i="edit">تعديل الرد</button></div>
     <p class="tip tip--alt" id="saveHint" hidden></p>
   </div>
   <div class="saved-toast" id="savedToast" role="status" aria-live="polite" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 12.5l3.2 3.2L17.2 8.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>تم حفظ الدعوة</span>
+    <span data-i="saved">تم حفظ الدعوة</span>
   </div>
-  <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="بطاقة الدخول">
-    <img id="viewerImg" alt="بطاقة الدخول">
-    <p class="viewer__tip">اضغط مطولاً على البطاقة ثم اختر «حفظ في الصور» أو «إضافة إلى الصور»</p>
-    <button class="viewer__close" id="viewerClose" type="button">تم</button>
+  <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="بطاقة الدخول" data-ia="cardAlt">
+    <img id="viewerImg" alt="بطاقة الدخول" data-ialt="cardAlt">
+    <p class="viewer__tip" data-i="viewerTip">اضغط مطولاً على البطاقة ثم اختر «حفظ في الصور» أو «إضافة إلى الصور»</p>
+    <button class="viewer__close" id="viewerClose" type="button" data-i="done">تم</button>
   </div>
   <div class="declined" id="declined" hidden>
-    <p class="h">نقدّر اعتذاركم</p>
+    <p class="h" data-i="declH">نقدّر اعتذاركم</p>
     <p id="declinedTxt"></p>
-    <div class="row" style="margin-top:14px"><button class="edit" id="editBtn2" type="button">تعديل الرد</button></div>
+    <div class="row" style="margin-top:14px"><button class="edit" id="editBtn2" type="button" data-i="edit">تعديل الرد</button></div>
   </div>
 </section>
 
@@ -310,10 +328,13 @@ p{margin:0}
 .closing .l{font-size:19px;opacity:.9}
 .closing .n{font:700 clamp(48px,13vw,64px)/1.4 var(--fh)}
 .garland{position:fixed;z-index:7;left:50%;bottom:-1.4vw;width:min(118vw,566px);max-width:none;aspect-ratio:1200/675;height:auto;transform:translate3d(-50%,120%,0);visibility:hidden;pointer-events:none;will-change:transform}
+html[lang=en] .closing .n,html[lang=en] .closing .l{font-family:"Cormorant Garamond",serif;font-style:italic}
+html[lang=en] .closing .n{font-weight:600;font-size:clamp(46px,12.5vw,62px)}
+html[lang=en] .closing .l{font-size:24px}
 </style>
-<section class="closing" aria-label="ختام">
-  <p class="l">بحضوركم تكتمل فرحتنا</p>
-  <p class="n gold">باسل و ريم</p>
+<section class="closing" aria-label="ختام" data-ia="closingAria">
+  <p class="l" data-i="closing">بحضوركم تكتمل فرحتنا</p>
+  <p class="n gold" data-i="names">باسل و ريم</p>
   <img class="garland" id="garland" data-src="garland" alt="" aria-hidden="true">
 </section>
 </div>
@@ -332,7 +353,85 @@ try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; 
 window.scrollTo(0, 0);
 addEventListener("pageshow", (e) => { if (e.persisted && !document.getElementById("env")) return; window.scrollTo(0, 0); });
 const hasG = typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined";
-const AR = new Intl.NumberFormat("ar-EG");
+/* ---------- Arabic / English ---------- */
+const T = {
+  ar: {
+    names: "باسل و ريم", groom: "باسل", bride: "ريم", lat: "BASEL | REEM",
+    cardDate: "الجمعة ٨ . ١ . ٢٠٢٧", flapInvite: "دعوة لحضور ملكة",
+    openAria: "افتح الدعوة", openHint: "المس الختم لفتح الدعوة", music: "الموسيقى", filmAria: "الدعوة",
+    p1a: "عندما تزداد ليالينا بالأفراح يحلو المقام", p1b: "بوجودكم معنا وتشريفكم لنا",
+    p2a: "بكل ود وحب", p2b: "نتشرّف بدعوتكم لحضور ملكة", cue: "مرّر للأسفل",
+    will: "وذلك بمشيئة الله تعالى", day: "يوم الجمعة", date: "٨ . ١ . ٢٠٢٧",
+    hall: "قاعة أجوان", hallSub: "للمناسبات والمؤتمرات", map: "موقع القاعة على الخريطة", time: "الساعة الثامنة مساءً",
+    countAria: "العد التنازلي", cd: "يوم", ch: "ساعة", cm: "دقيقة", cs: "ثانية", countNote: "حتى موعد الحفل بتوقيت مسقط",
+    personal: "الدعوة شخصية", gifts: "سيتوفر ركن لاستقبال هدايا العروس",
+    rsvpSub: "نرجو تأكيد الحضور قبل ٣٠ ديسمبر ٢٠٢٦، وستصلك بطاقة دخول شخصية برمز QR تُبرز عند الوصول",
+    fName: "الاسم الكريم", fPhone: "رقم الهاتف (اختياري)", fAtt: "هل ستشاركوننا الفرحة؟",
+    yes: "سأحضر بكل سرور", no: "أعتذر عن الحضور", fCount: "عدد الحضور بمن فيهم أنت", fMsg: "كلمة تهنئة للعروسين (اختياري)",
+    send: "تأكيد الرد", sending: "جارٍ الإرسال", errName: "فضلاً اكتب الاسم", errSend: "تعذّر إرسال الرد، تأكد من الاتصال وحاول مرة أخرى",
+    invFor: (n, k) => "دعوة خاصة بـ " + n + " · " + AR.format(k) + (k > 1 ? " مقاعد" : " مقعد"),
+    cardAlt: "بطاقة الدخول", passTip: "احفظ البطاقة في صورك، وأبرز رمز QR عند مدخل القاعة.",
+    save: "حفظ البطاقة في الصور", saved: "تم حفظ الدعوة", savedBtn: "تم حفظ الدعوة ✓", edit: "تعديل الرد",
+    hintDl: "إن لم تجد البطاقة في التنزيلات، اضغط عليها لفتحها ثم احفظها.",
+    hintApp: "إن لم يظهر خيار الحفظ، افتح الرابط في Safari أو Chrome ثم احفظ البطاقة.",
+    viewerTip: "اضغط مطولاً على البطاقة ثم اختر «حفظ في الصور» أو «إضافة إلى الصور»", done: "تم",
+    declH: "نقدّر اعتذاركم", declTxt: (n) => "شكراً " + n + "، وصلنا ردكم ودعواتكم",
+    closingAria: "ختام", closing: "بحضوركم تكتمل فرحتنا",
+    fileName: "بطاقة-دخول-ملكة-باسل-وريم.jpg", shareTitle: "بطاقة دخول ملكة باسل و ريم",
+    cTitle: "بطاقة دخول · الدعوة شخصية", cGuests: (k) => "عدد الحضور: " + AR.format(k) + (k > 1 ? " أشخاص" : " شخص"),
+    cWhen: "الجمعة ٨ يناير ٢٠٢٧ · الساعة الثامنة مساءً", cWhere: "قاعة أجوان للمناسبات والمؤتمرات",
+    langBtn: "EN", langAria: "English"
+  },
+  en: {
+    names: "Basel & Reem", groom: "Basel", bride: "Reem", lat: "THE MILKA CELEBRATION",
+    cardDate: "Friday · 8 . 1 . 2027", flapInvite: "You are invited to the Milka of",
+    openAria: "Open the invitation", openHint: "Tap the seal to open the invitation", music: "Music", filmAria: "The invitation",
+    p1a: "When our nights are filled with joy, every moment grows sweeter", p1b: "with you among us, honouring us with your presence",
+    p2a: "With love and warmth", p2b: "we are honoured to invite you to the Milka of", cue: "Scroll down",
+    will: "God willing, on", day: "Friday", date: "8 January 2027",
+    hall: "Ajwan Hall", hallSub: "for Events & Conferences", map: "View the hall on the map", time: "8:00 PM",
+    countAria: "Countdown", cd: "Days", ch: "Hours", cm: "Minutes", cs: "Seconds", countNote: "until the celebration · Muscat time",
+    personal: "This invitation is personal", gifts: "A gift corner for the bride will be available",
+    rsvpSub: "Kindly confirm your attendance before 30 December 2026. You will receive a personal entry card with a QR code to show on arrival.",
+    fName: "Your name", fPhone: "Phone number (optional)", fAtt: "Will you join our celebration?",
+    yes: "Joyfully attending", no: "Regretfully declining", fCount: "Number of guests, including you", fMsg: "A message for the couple (optional)",
+    send: "Confirm reply", sending: "Sending…", errName: "Please enter your name", errSend: "Your reply couldn't be sent. Please check your connection and try again.",
+    invFor: (n, k) => "Invitation for " + n + " · " + k + (k > 1 ? " seats" : " seat"),
+    cardAlt: "Entry card", passTip: "Save the card to your photos and show the QR code at the hall entrance.",
+    save: "Save card to Photos", saved: "Invitation saved", savedBtn: "Invitation saved ✓", edit: "Edit reply",
+    hintDl: "If you can't find the card in your downloads, tap it to open it, then save it.",
+    hintApp: "If the save option doesn't appear, open the link in Safari or Chrome, then save the card.",
+    viewerTip: "Press and hold the card, then choose “Save to Photos” or “Add to Photos”", done: "Done",
+    declH: "Thank you for letting us know", declTxt: (n) => "Thank you, " + n + ". We received your reply and your kind wishes.",
+    closingAria: "Closing", closing: "Your presence completes our joy",
+    fileName: "Basel-Reem-entry-card.jpg", shareTitle: "Entry card · Basel & Reem's Milka",
+    cTitle: "ENTRY CARD · PERSONAL INVITATION", cGuests: (k) => "Guests: " + k,
+    cWhen: "Friday, 8 January 2027 · 8:00 PM", cWhere: "Ajwan Hall for Events & Conferences",
+    langBtn: "عربي", langAria: "العربية"
+  }
+};
+const LANG_KEY = "milka-lang";
+let lang = (() => {
+  try { const q = new URLSearchParams(location.search).get("lang"); if (q === "ar" || q === "en") { localStorage.setItem(LANG_KEY, q); return q; } } catch (e) {}
+  try { const v = localStorage.getItem(LANG_KEY); if (v === "ar" || v === "en") return v; } catch (e) {}
+  const prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "ar"];
+  return /^ar/i.test(prefs[0] || "") ? "ar" : "en";
+})();
+let AR = new Intl.NumberFormat(lang === "ar" ? "ar-EG" : "en-US");
+const t = (k, ...a) => { const v = T[lang][k]; return typeof v === "function" ? v(...a) : v; };
+const langListeners = [];
+function setLang(l, save) {
+  lang = l; AR = new Intl.NumberFormat(l === "ar" ? "ar-EG" : "en-US");
+  const root = document.documentElement; root.lang = l; root.dir = l === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i]").forEach((el) => { el.textContent = t(el.dataset.i); });
+  document.querySelectorAll("[data-ia]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.ia)); });
+  document.querySelectorAll("[data-ialt]").forEach((el) => { el.alt = t(el.dataset.ialt); });
+  const b = document.getElementById("langBtn"); b.textContent = t("langBtn"); b.setAttribute("aria-label", t("langAria")); b.lang = l === "ar" ? "en" : "ar";
+  if (save) { try { localStorage.setItem(LANG_KEY, l); } catch (e) {} }
+  langListeners.forEach((fn) => { try { fn(); } catch (e) {} });
+}
+setLang(lang);
+document.getElementById("langBtn").addEventListener("click", () => setLang(lang === "ar" ? "en" : "ar", true));
 const STORE = "milka-br-rsvp-v1";
 
 /* assets */
@@ -516,7 +615,9 @@ const form = $("form");
 const qsTok = new URLSearchParams(location.search).get("i");
 if (qsTok && /^[a-z0-9]{6,16}$/i.test(qsTok)) remember({ token: qsTok.toLowerCase() });
 const token = saved && saved.token ? saved.token : null;
+let seatMax = 5, invInfo = null, lastPass = null;
 function setSeats(max) {
+  seatMax = max;
   const sel = $("fCount"), cur = Number(sel.value) || 1; sel.textContent = "";
   for (let n = 1; n <= max; n++) { const o = document.createElement("option"); o.value = n; o.textContent = AR.format(n); sel.append(o); }
   sel.value = String(Math.min(cur, max));
@@ -542,14 +643,15 @@ async function drawCard(p) {
   g.strokeStyle = "#ecd8aa"; g.lineWidth = 3; g.strokeRect(40, 40, W - 80, H - 80);
   g.lineWidth = 1.5; g.strokeRect(56, 56, W - 112, H - 112);
   g.textAlign = "center"; g.direction = "rtl"; g.fillStyle = "#fff8ee";
-  g.font = "500 40px Tajawal"; g.fillText("بطاقة دخول · الدعوة شخصية", W / 2, 230);
+  const en = lang === "en"; g.direction = en ? "ltr" : "rtl";
+  g.font = en ? "500 34px Tajawal" : "500 40px Tajawal"; g.fillText(t("cTitle"), W / 2, 230);
   const gr = g.createLinearGradient(0, 260, 0, 420); gr.addColorStop(0, "#f6e7c4"); gr.addColorStop(.5, "#d9b77a"); gr.addColorStop(1, "#f0dcae");
-  g.fillStyle = gr; g.font = "700 120px 'Aref Ruqaa'"; g.fillText("باسل و ريم", W / 2, 390);
+  g.fillStyle = gr; g.font = en ? "italic 600 112px 'Cormorant Garamond'" : "700 120px 'Aref Ruqaa'"; g.fillText(t("names"), W / 2, 390);
   g.fillStyle = "#fff8ee"; g.font = "700 64px Tajawal";
   let name = p.name; while (g.measureText(name).width > W - 200 && name.length > 4) name = name.slice(0, -2);
   g.fillText(name === p.name ? name : name + "…", W / 2, 540);
   g.font = "400 42px Tajawal"; g.fillStyle = "#fff8ee";
-  g.fillText("عدد الحضور: " + AR.format(p.guests) + (p.guests > 1 ? " أشخاص" : " شخص"), W / 2, 610);
+  g.fillText(t("cGuests", p.guests), W / 2, 610);
   const qr = qrcode(0, "M");
   qr.addData(new URL("scan.html#" + p.code, location.href).href); qr.make();
   const n = qr.getModuleCount(), size = 560, cell = Math.floor(size / n), qs = cell * n, qx = (W - qs) / 2, qy = 680;
@@ -557,17 +659,24 @@ async function drawCard(p) {
   g.fillStyle = "#3f3128";
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) g.fillRect(qx + c * cell, qy + r * cell, cell, cell);
   g.fillStyle = "#fff8ee"; g.font = "500 38px Tajawal";
-  g.fillText("الجمعة ٨ يناير ٢٠٢٧ · الساعة الثامنة مساءً", W / 2, qy + qs + 120);
-  g.fillText("قاعة أجوان للمناسبات والمؤتمرات", W / 2, qy + qs + 175);
+  g.fillText(t("cWhen"), W / 2, qy + qs + 120);
+  g.fillText(t("cWhere"), W / 2, qy + qs + 175);
   g.font = "500 30px Tajawal"; g.fillStyle = "#fff8ee"; g.direction = "ltr";
   g.fillText("CODE " + p.code, W / 2, qy + qs + 240);
   const blob = await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.92));
   return blob || await (await fetch(cv.toDataURL("image/jpeg", 0.92))).blob();
 }
+langListeners.push(() => {
+  setSeats(seatMax);
+  if (invInfo) $("invFor").textContent = t("invFor", invInfo.name, invInfo.seats);
+  if (lastPass) showPass(lastPass);
+});
+setSeats(seatMax);
 async function showPass(p) {
+  lastPass = p;
   form.hidden = true; $("declined").hidden = true;
   if (!p.attending) {
-    $("declinedTxt").textContent = "شكراً " + p.name + "، وصلنا ردكم ودعواتكم";
+    $("declinedTxt").textContent = t("declTxt", p.name);
     $("declined").hidden = false; return;
   }
   $("pass").hidden = false;
@@ -579,7 +688,7 @@ async function showPass(p) {
 /* saving the entry card: the phone's share sheet first (iPhone: «حفظ الصورة», Android: save / Photos),
    then a normal download, then a full-screen view to press and hold */
 let cardBlob = null, cardUrl = "";
-const cardName = "بطاقة-دخول-ملكة-باسل-وريم.jpg";
+const cardName = () => t("fileName");
 const inApp = /FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|TikTok/i.test(navigator.userAgent);
 function openViewer() {
   $("viewerImg").src = cardUrl; $("viewer").hidden = false; $("viewerClose").focus();
@@ -592,39 +701,39 @@ function showSaved() {
   const t = $("savedToast"), b = $("saveBtn");
   clearTimeout(toastTimer);
   t.hidden = false; requestAnimationFrame(() => t.classList.add("show"));
-  b.textContent = "تم حفظ الدعوة ✓"; b.classList.add("done");
+  b.textContent = t("savedBtn"); b.classList.add("done");
   if (navigator.vibrate) navigator.vibrate(30);
   toastTimer = setTimeout(() => {
     t.classList.remove("show"); setTimeout(() => { t.hidden = true; }, 400);
-    b.textContent = "حفظ البطاقة في الصور"; b.classList.remove("done");
+    b.textContent = t("save"); b.classList.remove("done");
   }, 3200);
 }
 $("saveBtn").addEventListener("click", async () => {
   if (!cardBlob) return;
-  const file = new File([cardBlob], cardName, { type: "image/jpeg" });
+  const file = new File([cardBlob], cardName(), { type: "image/jpeg" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: "بطاقة دخول ملكة باسل و ريم" }); showSaved(); return; }
+    try { await navigator.share({ files: [file], title: t("shareTitle") }); showSaved(); return; }
     catch (e) { if (e && e.name === "AbortError") return; }
   }
   const isiOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   if (!isiOS && !inApp) {
-    const a = document.createElement("a"); a.href = cardUrl; a.download = cardName;
+    const a = document.createElement("a"); a.href = cardUrl; a.download = cardName();
     document.body.appendChild(a); a.click(); a.remove();
     showSaved();
-    $("saveHint").textContent = "إن لم تجد البطاقة في التنزيلات، اضغط عليها لفتحها ثم احفظها.";
+    $("saveHint").textContent = t("hintDl");
     $("saveHint").hidden = false; return;
   }
   openViewer();
-  if (inApp) { $("saveHint").textContent = "إن لم يظهر خيار الحفظ، افتح الرابط في Safari أو Chrome ثم احفظ البطاقة."; $("saveHint").hidden = false; }
+  if (inApp) { $("saveHint").textContent = t("hintApp"); $("saveHint").hidden = false; }
 });
-function editReply() { $("pass").hidden = true; $("declined").hidden = true; form.hidden = false; $("fName").focus(); }
+function editReply() { lastPass = null; $("pass").hidden = true; $("declined").hidden = true; form.hidden = false; $("fName").focus(); }
 $("editBtn").addEventListener("click", editReply); $("editBtn2").addEventListener("click", editReply);
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const name = $("fName").value.trim();
-  if (!name) { $("err").textContent = "فضلاً اكتب الاسم"; $("fName").focus(); return; }
-  $("err").textContent = ""; $("send").disabled = true; $("send").textContent = "جارٍ الإرسال";
+  if (!name) { $("err").textContent = t("errName"); $("fName").focus(); return; }
+  $("err").textContent = ""; $("send").disabled = true; $("send").textContent = t("sending");
   try {
     const rows = await milkaRpc("submit_rsvp", { p_device: device, p_name: name, p_phone: $("fPhone").value.trim(),
       p_attending: att(), p_guests: Number($("fCount").value), p_message: $("fMsg").value.trim(), p_token: token });
@@ -633,15 +742,15 @@ form.addEventListener("submit", async (e) => {
     await showPass(p);
     $("rsvp").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
   } catch (err) {
-    $("err").textContent = "تعذّر إرسال الرد، تأكد من الاتصال وحاول مرة أخرى";
-  } finally { $("send").disabled = false; $("send").textContent = "تأكيد الرد"; }
+    $("err").textContent = t("errSend");
+  } finally { $("send").disabled = false; $("send").textContent = t("send"); }
 });
 
 /* personal invite link: name, seat limit, and the card on any phone */
 if (token) {
   milkaRpc("get_invite", { p_token: token }).then((inv) => {
     if (!inv) return;
-    $("invFor").textContent = "دعوة خاصة بـ " + inv.name + " · " + AR.format(inv.seats) + (inv.seats > 1 ? " مقاعد" : " مقعد");
+    invInfo = inv; $("invFor").textContent = t("invFor", inv.name, inv.seats);
     $("invFor").hidden = false;
     setSeats(inv.seats);
     if (!$("fName").value) $("fName").value = inv.name;
