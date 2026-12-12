@@ -414,8 +414,7 @@ const LANG_KEY = "milka-lang";
 let lang = (() => {
   try { const q = new URLSearchParams(location.search).get("lang"); if (q === "ar" || q === "en") { localStorage.setItem(LANG_KEY, q); return q; } } catch (e) {}
   try { const v = localStorage.getItem(LANG_KEY); if (v === "ar" || v === "en") return v; } catch (e) {}
-  const prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "ar"];
-  return /^ar/i.test(prefs[0] || "") ? "ar" : "en";
+  return "ar";
 })();
 let AR = new Intl.NumberFormat(lang === "ar" ? "ar-EG" : "en-US");
 const t = (k, ...a) => { const v = T[lang][k]; return typeof v === "function" ? v(...a) : v; };
@@ -521,6 +520,9 @@ function startSound() {
 
 /* envelope */
 const env = $("env");
+let envActive = true;
+env.addEventListener("touchmove", (e) => { e.preventDefault(); }, { passive: false });
+env.addEventListener("wheel", (e) => { e.preventDefault(); }, { passive: false });
 {
   const envImg = env.querySelector(".env__face img");
   const ready = () => env.classList.add("env--ready");
@@ -533,7 +535,8 @@ function finishOpen() {
   env.remove();
   document.documentElement.style.overflow = "";
   window.scrollTo(0, 0);
-  if (hasG) { ScrollTrigger.refresh(); requestAnimationFrame(() => window.__filmSync && window.__filmSync()); }
+  envActive = false;
+  if (hasG) { ScrollTrigger.refresh(); window.__filmReset && window.__filmReset(); requestAnimationFrame(() => window.__filmReset && window.__filmReset()); }
 }
 $("openBtn").addEventListener("click", () => {
   startSound();
@@ -565,9 +568,15 @@ if (!hasG || reduce) {
   gsap.registerPlugin(ScrollTrigger);
   const v = $("video");
   let target = 0, shown = 0;
-  window.__filmSync = () => { shown = target; filmScrub = shown; };
   const tl = gsap.timeline({ scrollTrigger: { trigger: "#film", start: "top top", end: "bottom bottom", scrub: true,
-    onUpdate: (st) => { if (v.duration) target = st.progress * (v.duration - 0.05); } } });
+    onUpdate: (st) => { if (envActive) { target = 0; return; } if (v.duration) target = st.progress * (v.duration - 0.05); } } });
+  window.__filmReset = () => {
+    const st = tl.scrollTrigger;
+    target = st && v.duration ? st.progress * (v.duration - 0.05) : 0;
+    shown = target; filmScrub = shown;
+    if (!v.paused) v.pause();
+    try { if (Math.abs(v.currentTime - shown) > 0.01) v.currentTime = shown; } catch (e) {}
+  };
   tl.to(".panel--1", { autoAlpha: 0, y: -40, duration: 0.12 }, 0.2)
     .fromTo(".panel--2", { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.12 }, 0.3)
     .to(".panel--2", { autoAlpha: 0, y: -40, duration: 0.12 }, 0.58)
@@ -576,6 +585,7 @@ if (!hasG || reduce) {
     .to({}, { duration: 0.1 }, 0.9);
   gsap.ticker.add(() => {
     if (!v.duration) return;
+    if (envActive) { target = 0; shown = 0; }
     shown += (target - shown) * 0.18;
     filmScrub = shown;
     if (!v.paused && !filmPriming) v.pause();
